@@ -1,0 +1,1189 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Planilla</title>
+<meta name="theme-color" content="#0b3b2e">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icons/icon-192.png">
+<link rel="apple-touch-icon" href="icons/icon-192.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<style>
+/* VOICE: software de gestión de personal moderno, sereno y preciso.
+   IDEA: un panel de control de RR. HH.: barra lateral oscura, tarjetas que respiran, todo a un clic.
+   PICTURE: los propios datos: cifras grandes, barras de avance, filas con iniciales y estados de color.
+   COLOUR/TYPE: verde bosque profundo en la barra, lienzo gris claro, esmeralda de acento, coral y ámbar para avisos; Plus Jakarta Sans.
+   LAYOUT: barra lateral fija (arriba en móvil), cabecera de página con acciones, tarjetas de cifras y luego tablas. */
+:root{color-scheme:light dark;--bg:light-dark(#f3f5f4,#0c1110);--card:light-dark(#fff,#151c1a);--soft:light-dark(#f7f9f8,#111816);--ink:light-dark(#0f1a16,#e8eeeb);--mut:light-dark(#617069,#93a39c);--line:light-dark(#e3e8e5,#24302c);--side:#0b3b2e;--acc:light-dark(#0e7a56,#34d399);--acc2:light-dark(#e2f4ec,#143529);--warn:light-dark(#c2410c,#fb923c);--warnbg:light-dark(#fff0e8,#3a2216);--amb:light-dark(#a16207,#fbbf24);--ambbg:light-dark(#fdf5dc,#33290d);--sh:0 1px 2px rgba(16,24,20,.05),0 4px 14px rgba(16,24,20,.06)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}[hidden]{display:none!important}
+body{margin:0;background:var(--bg);color:var(--ink);font:15.5px/1.5 "Plus Jakarta Sans",system-ui,sans-serif;overflow-x:clip}
+button,input,select,textarea{font:inherit;color:inherit}button{cursor:pointer}
+:focus-visible{outline:3px solid var(--amb);outline-offset:2px}
+.scroll{overflow-x:auto}
+@keyframes rise{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+@media(max-width:640px){.stack thead{display:none}.stack tr{display:grid;padding:10px 4px}.stack td{display:flow-root;border:0;padding:3px 0;padding-inline-start:8.5em;text-align:start}.stack td::before{content:attr(data-l);float:inline-start;width:8em;margin-inline-start:-8.5em;color:var(--mut);font-size:13px}.stack td:empty{display:none}}
+</style>
+<script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script>
+</head>
+<body>
+
+<style>
+.app{display:grid;grid-template-columns:252px minmax(0,1fr);min-height:100vh}
+.side{background:var(--side);color:#dbe9e3;padding:22px 14px;display:flex;flex-direction:column;gap:18px;position:sticky;top:0;height:100vh}
+.logo{display:flex;align-items:center;gap:10px;padding:0 8px;font-weight:800;font-size:22px;color:#fff;letter-spacing:-.02em}
+.logo i{width:30px;height:30px;border-radius:9px;background:linear-gradient(135deg,#34d399,#0e7a56);display:grid;place-items:center;font-style:normal;font-size:15px}
+.emp{background:rgba(255,255,255,.07);border-radius:14px;padding:10px 12px}
+.emp label{font-size:11.5px;color:#9fbfb2;display:block}
+.emp select{width:100%;border:0;background:transparent;color:#fff;font-weight:700;font-size:15px;min-height:32px;padding:0}
+.emp select option{color:#0f1a16}
+.emp small{color:#9fbfb2;font-size:12.5px}
+.nav{display:flex;flex-direction:column;gap:3px}
+.nav button{display:flex;align-items:center;gap:12px;border:0;background:transparent;color:#cfe1d9;text-align:left;padding:11px 12px;border-radius:11px;font-weight:600;min-height:44px;transition:background .15s,color .15s}
+.nav button svg{width:20px;height:20px;flex:none;opacity:.85}
+.nav button:hover{background:rgba(255,255,255,.07);color:#fff}
+.nav button.on{background:#fff;color:var(--side)}
+.nav button .cnt{margin-left:auto;font-size:12px;background:rgba(255,255,255,.14);padding:1px 8px;border-radius:99px}
+.nav button.on .cnt{background:var(--acc2);color:var(--acc)}.nav .cnt:empty{display:none}
+.side .foot{margin-top:auto;font-size:12px;color:#8fb0a3;padding:0 8px}
+.main{padding:26px clamp(16px,3vw,40px) 60px;max-width:1320px;width:100%}
+@media(max-width:900px){.app{grid-template-columns:minmax(0,1fr)}.side{height:auto;position:sticky;z-index:5;padding:12px;gap:10px;flex-direction:row;flex-wrap:wrap;align-items:center}.logo{font-size:18px}.emp{flex:1 1 180px;padding:6px 10px}.nav{flex-direction:row;overflow-x:auto;width:100%}.nav button{flex:none;padding:8px 12px}.nav button svg{display:none}.side .foot{display:none}}
+</style>
+<div class="app">
+<aside class="side">
+  <div class="logo"><i>P</i>Planilla</div>
+  <div class="emp"><label for="empSel">Empresa</label><select id="empSel"></select><small id="empReg"></small></div>
+  <nav class="nav" id="nav">
+    <button data-m="personal" class="on"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="9" cy="8" r="3.5"/><path d="M2.5 20c.8-3.6 3.4-5.5 6.5-5.5s5.7 1.9 6.5 5.5"/><circle cx="17" cy="9" r="2.5"/><path d="M17 14.5c2.2.2 3.8 1.8 4.5 4.5"/></svg>Personal<span class="cnt" id="cP"></span></button>
+    <button data-m="post"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><rect x="4" y="3" width="16" height="18" rx="3"/><path d="M8 8h8M8 12h8M8 16h5"/></svg>Postulantes<span class="cnt" id="cS"></span></button>
+    <button data-m="planilla"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><rect x="3" y="4" width="18" height="16" rx="3"/><path d="M3 10h18M9 10v10M15 10v10"/></svg>Planilla</button>
+    <button data-m="pagos"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><rect x="2.5" y="6" width="19" height="13" rx="3"/><path d="M2.5 10h19M7 15h3"/></svg>Pagos y control</button>
+    <button data-m="docs"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8z"/><path d="M14 3v5h5M9 13h6M9 17h4"/></svg>Documentos</button>
+    <button data-m="lic" id="navLic" hidden><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M12 2.5 4 6v6c0 5 3.4 8.6 8 9.5 4.6-.9 8-4.5 8-9.5V6z"/><path d="m9 12 2 2 4-4"/></svg>Licencias<span class="cnt" id="cL"></span></button>
+    <button data-m="config"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 21V8l8-5 8 5v13"/><path d="M9 21v-6h6v6"/></svg>Empresa y ajustes</button>
+  </nav>
+  <div class="foot"><button class="btn sm" id="btnInst" hidden style="width:100%;margin-bottom:12px;justify-content:center">Instalar en esta computadora</button><div class="me" id="meBox"></div></div>
+</aside>
+
+<style>
+.ph{display:flex;align-items:flex-end;gap:14px;flex-wrap:wrap;margin-bottom:20px}
+.ph h1{font-size:clamp(26px,3vw,34px);line-height:1.08;margin:0;letter-spacing:-.025em;font-weight:800}
+.ph p{margin:4px 0 0;color:var(--mut)}
+.ph .sp{flex:1}
+.acts{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+.btn{min-height:42px;padding:0 16px;border-radius:11px;border:0;background:var(--acc);color:light-dark(#fff,#062b1f);font-weight:700;display:inline-flex;align-items:center;gap:8px;transition:transform .12s,box-shadow .15s,background .15s;white-space:nowrap}
+.btn:hover{transform:translateY(-1px);box-shadow:0 6px 16px rgba(14,122,86,.25)}
+.btn.gh{background:var(--card);color:var(--ink);border:1px solid var(--line);font-weight:600}
+.btn.gh:hover{box-shadow:var(--sh)}
+.btn.red{background:var(--warn);color:#fff}
+.btn.sm{min-height:34px;padding:0 12px;font-size:13.5px;border-radius:9px}
+.btn:disabled{opacity:.5;transform:none;box-shadow:none;cursor:default}
+.view{animation:rise .3s both}
+.kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:12px;margin-bottom:18px}
+.kpi{background:var(--card);border-radius:16px;padding:16px 18px;box-shadow:var(--sh);position:relative;overflow:hidden}
+.kpi b{display:block;font-size:clamp(22px,2.4vw,30px);font-weight:800;letter-spacing:-.02em;font-variant-numeric:tabular-nums;white-space:nowrap;line-height:1.15}
+.kpi span{font-size:13.5px;color:var(--mut)}
+.kpi::after{content:"";position:absolute;left:0;top:0;bottom:0;width:4px;background:var(--line)}
+.kpi.ok::after{background:var(--acc)}.kpi.w::after{background:var(--warn)}.kpi.a::after{background:var(--amb)}
+.kpi.w b{color:var(--warn)}.kpi.a b{color:var(--amb)}.kpi.ok b{color:var(--acc)}
+.card{background:var(--card);border-radius:16px;box-shadow:var(--sh);padding:18px}
+.card h3{margin:0 0 12px;font-size:16px;font-weight:700}
+.sec{margin-top:22px}
+.sec>h2{font-size:18px;margin:0 0 4px;font-weight:700;display:flex;align-items:center;gap:8px}
+.sec>h2 .pill{font-size:12.5px}
+.sec>p{margin:0 0 12px;color:var(--mut);font-size:14px}
+.tabs{display:inline-flex;background:var(--card);border-radius:12px;padding:4px;box-shadow:var(--sh);gap:2px;flex-wrap:wrap}
+.tabs button{border:0;background:transparent;padding:8px 14px;border-radius:9px;font-weight:600;color:var(--mut);min-height:38px}
+.tabs button.on{background:var(--acc2);color:var(--acc)}
+.tool{display:flex;gap:10px;flex-wrap:wrap;align-items:center;margin-bottom:14px}
+.srch{flex:1 1 240px;position:relative}
+.srch input{width:100%;min-height:42px;padding:0 14px 0 40px;border:1px solid var(--line);border-radius:11px;background:var(--card);font-size:16px}
+.srch svg{position:absolute;left:13px;top:12px;width:18px;height:18px;color:var(--mut)}
+table{width:100%;border-collapse:collapse}
+.tbl{background:var(--card);border-radius:16px;box-shadow:var(--sh);overflow:hidden}
+th{text-align:left;font-size:12.5px;font-weight:600;color:var(--mut);padding:11px 12px;background:var(--soft);border-bottom:1px solid var(--line);white-space:nowrap}
+td{padding:11px 12px;border-bottom:1px solid var(--line);vertical-align:middle}
+tbody tr:last-child td{border-bottom:0}
+.hov tbody tr{transition:background .12s}.hov tbody tr:hover{background:var(--soft)}
+.who{display:flex;gap:11px;align-items:center;min-width:200px}
+.av{width:36px;height:36px;border-radius:50%;display:grid;place-items:center;font-weight:700;font-size:13px;flex:none;color:#fff}
+.who b{display:block;font-weight:700;line-height:1.25}
+.who small,.msm{display:block;color:var(--mut);font-size:12.5px;font-weight:400}
+.pill{font-size:12.5px;font-weight:600;padding:3px 10px;border-radius:99px;white-space:nowrap;display:inline-flex;align-items:center;gap:5px}
+.pill::before{content:"";width:6px;height:6px;border-radius:50%;background:currentColor}
+.pill.ok{background:var(--acc2);color:var(--acc)}.pill.p{background:var(--warnbg);color:var(--warn)}.pill.a{background:var(--ambbg);color:var(--amb)}.pill.n{background:var(--soft);color:var(--mut);border:1px solid var(--line)}
+.dots{display:flex;gap:4px;flex-wrap:wrap}
+.dot{font-size:11.5px;font-weight:600;padding:2px 8px;border-radius:99px;white-space:nowrap;background:var(--acc2);color:var(--acc)}.dot.p{background:var(--warnbg);color:var(--warn)}
+.n{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
+.empty{padding:28px;background:var(--card);border-radius:16px;color:var(--mut);border:1.5px dashed var(--line);text-align:center}
+.alist{display:grid;gap:8px;margin-bottom:18px}
+.al{display:flex;gap:12px;align-items:center;flex-wrap:wrap;padding:12px 16px;background:var(--warnbg);border-radius:14px}
+.al.a{background:var(--ambbg)}
+.al .ic{width:30px;height:30px;border-radius:50%;background:var(--card);display:grid;place-items:center;font-weight:800;color:var(--warn);flex:none}
+.al.a .ic{color:var(--amb)}
+.al div{flex:1 1 220px}.al b{display:block}.al small{color:var(--mut)}
+.menu{position:relative;display:inline-block}
+.kb{width:36px;height:36px;border-radius:10px;border:1px solid transparent;background:transparent;font-size:20px;line-height:1;color:var(--mut)}
+.kb:hover{background:var(--soft);border-color:var(--line)}
+.dd{position:absolute;right:0;top:40px;background:var(--card);border-radius:12px;box-shadow:0 10px 30px rgba(0,0,0,.18);padding:6px;z-index:6;min-width:190px;display:none;animation:rise .15s both}
+.dd.on{display:block}
+.dd button{display:block;width:100%;text-align:left;border:0;background:transparent;padding:9px 12px;border-radius:8px;font-weight:500;min-height:38px}
+.dd button:hover{background:var(--soft)}
+.dd button.r{color:var(--warn)}
+.msg{font-size:13.5px;color:var(--mut)}
+</style>
+<main class="main">
+
+  <section id="v-personal" class="view">
+    <div class="ph"><div><h1>Personal</h1><p>Base de datos de trabajadores: contratos, documentos, ceses e historial.</p></div><span class="sp"></span><div class="acts"><button class="btn gh" id="expBD">Exportar base .csv</button><button class="btn" id="nuevo">+ Nuevo trabajador</button></div></div>
+    <div class="kpis" id="pK"></div>
+    <div class="alist" id="pA"></div>
+    <div class="tool">
+      <div class="tabs" id="pTabs"><button class="on" data-f="act">Activos</button><button data-f="pend">Con pendientes</button><button data-f="venc">Por vencer</button><button data-f="ces">Cesados</button><button data-f="all">Todos</button></div>
+      <div class="srch"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg><input type="search" id="q" placeholder="Buscar por nombre, DNI, cargo o local" aria-label="Buscar"></div>
+    </div>
+    <div id="pG"></div>
+  </section>
+
+  <section id="v-post" class="view" hidden>
+    <div class="ph"><div><h1>Postulantes</h1><p>CV, grado académico y verificación antes de contratar.</p></div><span class="sp"></span><div class="acts"><button class="btn" id="nuevoPost">+ Nuevo postulante</button></div></div>
+    <div class="kpis" id="sK"></div>
+    <div class="tool"><div class="tabs" id="sTabs"><button class="on" data-f="eval">En evaluación</button><button data-f="sel">Seleccionados</button><button data-f="desc">Descartados</button><button data-f="all">Todos</button></div></div>
+    <div id="sG"></div>
+    <div class="card sec">
+      <h3>Verificación de antecedentes dentro de la ley</h3>
+      <p class="msg" style="margin:0">Al postular basta una <strong>declaración jurada</strong> de no tener antecedentes (Ley 29607). Cuando eliges a alguien, puedes pedirle el <strong>Certificado Único Laboral (CUL)</strong>: es gratuito, lo emite el Ministerio de Trabajo y reúne identidad, antecedentes policiales, penales y judiciales, grado académico y experiencia formal. Está prohibido comprar esta información a terceros. Grados universitarios: verifícalos en el registro de SUNEDU.</p>
+      <div class="acts" style="margin-top:10px"><a class="btn gh sm" href="https://www.empleosperu.gob.pe/CertificadoUnicoLaboral/" target="_blank" rel="noopener">Validar un CUL</a><a class="btn gh sm" href="https://enlinea.sunedu.gob.pe/" target="_blank" rel="noopener">Registro de grados SUNEDU</a></div>
+    </div>
+  </section>
+
+<style>
+.per{display:flex;gap:10px;align-items:center;flex-wrap:wrap;background:var(--card);border-radius:16px;box-shadow:var(--sh);padding:10px 12px;margin-bottom:16px}
+.per select{min-height:40px;border:1px solid var(--line);border-radius:10px;background:var(--soft);padding:0 10px;font-weight:700;font-size:16px}
+.mons{display:flex;gap:4px;flex-wrap:wrap;flex:1}
+.mons button{position:relative;border:0;background:transparent;border-radius:10px;padding:8px 0;width:54px;font-weight:600;color:var(--mut);min-height:40px;transition:background .12s,color .12s}
+.mons button:hover{background:var(--soft);color:var(--ink)}
+.mons button.on{background:var(--acc);color:#fff}
+.mons button i{position:absolute;left:50%;bottom:3px;width:5px;height:5px;margin-left:-2.5px;border-radius:50%}
+.mons button i.b{background:var(--amb)}.mons button i.c{background:var(--acc)}.mons button.on i{background:#fff}
+.conc{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+.tg{display:inline-flex;align-items:center;gap:8px;border:1px solid var(--line);background:var(--card);border-radius:99px;padding:6px 12px 6px 6px;font-weight:600;font-size:14px;min-height:38px;transition:background .12s,border-color .12s}
+.tg .sw{width:34px;height:20px;border-radius:99px;background:var(--line);position:relative;transition:background .15s;flex:none}
+.tg .sw::after{content:"";position:absolute;left:2px;top:2px;width:16px;height:16px;border-radius:50%;background:#fff;transition:transform .15s;box-shadow:0 1px 2px rgba(0,0,0,.2)}
+.tg.on{border-color:var(--acc);background:var(--acc2)}
+.tg.on .sw{background:var(--acc)}.tg.on .sw::after{transform:translateX(14px)}
+.pt{min-width:1000px}
+.tbl.scroll{overflow:auto;max-height:calc(100vh - 160px);scrollbar-width:auto;scrollbar-color:#8fa99f var(--soft)}
+.tbl.scroll::-webkit-scrollbar{height:14px;width:14px}
+.tbl.scroll::-webkit-scrollbar-track{background:var(--soft);border-radius:99px}
+.tbl.scroll::-webkit-scrollbar-thumb{background:#8fa99f;border-radius:99px;border:3px solid var(--soft)}
+.tbl.scroll::-webkit-scrollbar-thumb:hover{background:var(--acc)}
+.tbl.scroll thead th{position:sticky;top:0;z-index:2}
+.tbl.scroll td:first-child{position:sticky;left:0;z-index:1;background:var(--card);box-shadow:1px 0 0 var(--line)}
+.tbl.scroll thead th:first-child{left:0;z-index:3;box-shadow:1px 0 0 var(--line)}
+.hint{font-size:12.5px;color:var(--mut);margin:0 0 6px}
+.st{display:flex;gap:8px;align-items:center;white-space:nowrap}.lnk{border:0;background:transparent;color:var(--mut);text-decoration:underline;font-size:12.5px;cursor:pointer;padding:4px}.pay a{font-weight:700;color:var(--acc)}.up.warn{border-color:var(--warn);color:var(--warn)}
+.topbar{overflow-x:auto;overflow-y:hidden;height:16px;margin:0 0 4px;scrollbar-color:#8fa99f var(--soft)}.topbar>div{height:1px}.topbar::-webkit-scrollbar{height:14px}.topbar::-webkit-scrollbar-track{background:var(--soft);border-radius:99px}.topbar::-webkit-scrollbar-thumb{background:#8fa99f;border-radius:99px;border:3px solid var(--soft)}
+.pt .who{min-width:240px}
+html{scrollbar-width:auto}
+.pt td{padding:7px 8px}
+.pt input{width:86px;min-height:36px;padding:4px 8px;border:1px solid var(--line);border-radius:9px;background:var(--soft);text-align:right;font-size:15px;font-variant-numeric:tabular-nums;transition:border-color .12s,background .12s}
+.pt input:focus{border-color:var(--acc);background:var(--card)}
+.pt input.d{width:56px}
+.pt .c{color:var(--mut)}.pt .neto{font-weight:800}
+.pt tfoot td{font-weight:800;background:var(--soft)}
+.info{margin-top:16px}
+.info summary{cursor:pointer;font-weight:700;min-height:32px}
+.info table{font-size:13.5px;margin-top:10px}
+.info td,.info th{background:transparent}
+.save{font-size:13px;color:var(--mut);display:inline-flex;align-items:center;gap:6px}
+.save::before{content:"";width:7px;height:7px;border-radius:50%;background:var(--acc)}
+.save.w::before{background:var(--amb)}
+</style>
+  <section id="v-planilla" class="view" hidden>
+    <div class="ph"><div><h1 id="plT">Planilla</h1><p id="plS">Calcula la planilla del mes y expórtala al PLAME.</p></div><span class="sp"></span><div class="acts"><span class="save" id="pSave">Al día</span><button class="btn gh" id="pCsv">Resumen .csv</button><button class="btn gh" id="pBol">Boletas .zip</button><button class="btn" id="pPlame">Exportar PLAME</button></div></div>
+    <div class="per" data-per></div>
+    <div id="plBody"></div>
+  </section>
+
+  <section id="v-pagos" class="view" hidden>
+    <div class="ph"><div><h1>Pagos y control</h1><p>Lo planificado contra lo pagado, por medio de pago y por local.</p></div></div>
+    <div class="per" data-per></div>
+    <div id="gBody"></div>
+  </section>
+
+<style>
+.tpls{display:grid;grid-template-columns:270px minmax(0,1fr);gap:18px}
+@media(max-width:820px){.tpls{grid-template-columns:minmax(0,1fr)}}
+.tl{display:grid;gap:8px;align-content:start}
+.tl button{text-align:left;min-height:54px;border-radius:14px;border:1px solid transparent;background:var(--card);box-shadow:var(--sh);padding:10px 14px;font-weight:600;transition:border-color .12s}
+.tl button.on{border-color:var(--acc);background:var(--acc2)}
+.ted textarea{width:100%;min-height:440px;border:1px solid var(--line);border-radius:12px;background:var(--soft);padding:14px;font:14.5px/1.6 "Plus Jakarta Sans",system-ui,sans-serif}
+.ph-list{display:flex;flex-wrap:wrap;gap:5px;margin:8px 0}
+.ph-list code{font-size:12px;background:var(--acc2);color:var(--acc);padding:3px 7px;border-radius:7px;cursor:pointer}
+.gen{display:flex;gap:10px;flex-wrap:wrap;align-items:center;margin-bottom:10px}
+.gen select{min-height:42px;border:1px solid var(--line);border-radius:11px;background:var(--soft);padding:0 12px;flex:1 1 220px}
+</style>
+  <section id="v-docs" class="view" hidden>
+    <div class="ph"><div><h1>Documentos</h1><p>Contratos, compromisos y constancias llenados con los datos de cada trabajador.</p></div></div>
+    <div class="tpls">
+      <div class="tl" id="tList"></div>
+      <div class="card ted">
+        <div class="gen"><select id="tWorker" aria-label="Trabajador"></select><button class="btn" id="tGen">Generar Word</button></div>
+        <p class="msg" id="tMsg" style="margin:0 0 8px"></p>
+        <textarea id="tText" aria-label="Texto de la plantilla"></textarea>
+        <p class="msg"><strong>#</strong> al inicio de línea: título centrado. <strong>**</strong>: párrafo en negrita. Toca una etiqueta para insertarla:</p>
+        <div class="ph-list" id="tPh"></div>
+        <div class="acts"><button class="btn gh" id="tSave">Guardar plantilla</button><button class="btn gh" id="tReset">Restaurar original</button></div>
+      </div>
+    </div>
+  </section>
+
+<style>
+.cfg{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:18px}
+@media(max-width:900px){.cfg{grid-template-columns:minmax(0,1fr)}}
+.fg{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:12px}
+.fg .full{grid-column:1/-1}
+@media(max-width:480px){.fg{grid-template-columns:minmax(0,1fr)}}
+label{display:block;font-size:12.5px;font-weight:600;color:var(--mut)}
+label input,label select,label textarea{display:block;width:100%;margin-top:5px;min-height:42px;padding:8px 12px;border:1px solid var(--line);border-radius:11px;background:var(--soft);font-size:16px;font-weight:400;color:var(--ink);transition:border-color .12s,background .12s}
+label input:focus,label select:focus,label textarea:focus{border-color:var(--acc);background:var(--card);outline:none}
+label textarea{min-height:72px}
+.chk{display:flex;gap:10px;align-items:center;font-size:14.5px;font-weight:500;color:var(--ink)}
+.chk input{width:20px;height:20px;margin:0;min-height:0;flex:none;accent-color:var(--acc)}
+.chips{display:flex;flex-wrap:wrap;gap:6px;margin:10px 0}
+.chip{display:inline-flex;align-items:center;gap:4px;background:var(--acc2);color:var(--acc);font-weight:600;font-size:13.5px;border-radius:99px;padding:4px 4px 4px 12px;animation:rise .2s both}
+.chip button{border:0;background:transparent;color:inherit;width:26px;height:26px;border-radius:50%;font-size:16px;line-height:1}
+.chip button:hover{background:rgba(0,0,0,.08)}
+.prows{display:grid;gap:6px;margin:10px 0}.prow{display:flex;align-items:center;gap:10px;background:var(--soft);border-radius:12px;padding:8px 8px 8px 12px}.prow>div{flex:1}.prow b{font-size:14px}.prow select{min-height:36px;border:1px solid var(--line);border-radius:9px;background:var(--card);padding:0 8px;font-size:14px;color:var(--ink)}.x.sm{width:32px;height:32px;font-size:18px}
+.addrow{display:flex;gap:8px}.addrow input{flex:1;min-height:38px;border:1px solid var(--line);border-radius:10px;background:var(--soft);padding:0 12px;font-size:15px}
+</style>
+  <section id="v-lic" class="view" hidden>
+    <div class="ph"><div><h1>Licencias</h1><p>Tu panel de proveedor: empresas clientes, usuarios contratados, accesos y cobros.</p></div><span class="sp"></span><div class="acts"><label class="btn gh" style="cursor:pointer">Importar respaldo .json<input type="file" id="impResp" accept=".json,application/json" hidden></label><button class="btn" id="licNew">+ Nueva empresa cliente</button></div></div>
+    <div class="kpis" id="lK"></div>
+    <div id="lSol"></div>
+    <div id="lEmp"></div>
+    <details class="card sec"><summary style="cursor:pointer;font-weight:700">Cómo se da acceso a un usuario</summary><ol class="msg" style="margin:10px 0 0;padding-left:20px;line-height:1.7"><li>Envía a la persona la dirección del sistema y el <b>código de acceso</b> de su empresa.</li><li>La persona entra, pulsa <b>Crear cuenta</b> y escribe su nombre, correo, contraseña y el código.</li><li>Su solicitud aparece aquí arriba: apruébala como Administrador u Operador. Solo se aprueba si la empresa tiene cupos libres.</li><li>Desde ese momento entra con su correo y contraseña, solo a su empresa, desde cualquier computadora. Puede instalar el sistema con el botón <b>Instalar en esta computadora</b>.</li></ol></details>
+  </section>
+
+  <section id="v-config" class="view" hidden>
+    <div class="ph"><div><h1>Empresa y ajustes</h1><p>Datos de la empresa y parámetros que usa la planilla.</p></div><span class="sp"></span><div class="acts"><button class="btn gh" id="cfgResp">Exportar respaldo .json</button><button class="btn gh" id="cfgNew">+ Registrar otra empresa</button></div></div>
+    <form id="cfgF" class="cfg" autocomplete="off">
+      <div class="card"><h3>Datos de la empresa</h3><div class="fg">
+        <label class="full">Razón social<input name="nombre" required></label>
+        <label>RUC<input name="ruc" inputmode="numeric" maxlength="11"></label>
+        <label>Ciudad<input name="ciudad"></label>
+        <label class="full">Dirección fiscal<input name="direccion"></label>
+        <label class="full">Actividad<input name="actividad"></label>
+        <label>Representante legal<input name="representante"></label>
+        <label>DNI del representante<input name="dniRep" inputmode="numeric" maxlength="8"></label>
+        <label>Régimen laboral<select name="regimen"><option value="micro">Microempresa (REMYPE)</option><option value="pequena">Pequeña empresa (REMYPE)</option><option value="general">Régimen general</option></select></label>
+        <label class="full chk"><input type="checkbox" name="essalud"> Microempresa afiliada a EsSalud (si no, el seguro es el SIS)</label>
+      </div></div>
+      <div class="card"><h3>Parámetros de cálculo</h3><div class="fg">
+        <label>RMV (S/)<input name="rmv" type="number" step="0.01"></label>
+        <label>UIT (S/)<input name="uit" type="number" step="0.01"></label>
+        <label>Frecuencia de pago<select name="frecuencia"><option value="quincenal">Quincenal</option><option value="mensual">Mensual</option><option value="semanal">Semanal</option><option value="diario">Diario</option></select></label>
+        <label>Monto 1.ª quincena (S/)<input name="adelanto" type="number" step="0.01"></label>
+        <label>Rem. máx. asegurable AFP (S/)<input name="rma" type="number" step="0.01"></label>
+        <label>Prima de seguro AFP (%)<input name="prima" type="number" step="0.01"></label>
+        <label>ONP (%)<input name="onp" type="number" step="0.01"></label>
+        <label>Comisión flujo Habitat (%)<input name="c_Habitat" type="number" step="0.01"></label>
+        <label>Comisión flujo Integra (%)<input name="c_Integra" type="number" step="0.01"></label>
+        <label>Comisión flujo Prima (%)<input name="c_Prima" type="number" step="0.01"></label>
+        <label>Comisión flujo Profuturo (%)<input name="c_Profuturo" type="number" step="0.01"></label>
+        <label>PLAME · vale de consumo<select name="codVale"><option value="0903">0903 Canasta de navidad o similares</option><option value="0113">0113 Prestación alimentaria</option></select></label>
+        <label>PLAME · bonificación por ventas<select name="codBono"><option value="0111">0111 Premios por ventas</option><option value="0306">0306 Bonificaciones regulares</option><option value="0104">0104 Comisiones eventuales</option></select></label>
+      </div><p class="msg">Revisa cada mes las comisiones de AFP en la web de la SBS.</p></div>
+      <div class="card" style="grid-column:1/-1"><h3>Locales y puestos</h3><p class="msg" style="margin:-6px 0 14px">Se guardan al instante y aparecen en las listas de trabajadores y postulantes.</p><div class="cfg" style="gap:22px">
+        <div><b style="font-size:14px">Locales</b><div class="chips" id="chLoc"></div><div class="addrow"><input id="inLoc" placeholder="Nuevo local, p. ej. Botica 7" aria-label="Nuevo local"><button type="button" class="btn sm" data-addc="locales">Agregar</button></div></div>
+        <div><b style="font-size:14px">Puestos y su frecuencia de pago</b><div class="msm" style="margin-top:2px">Los trabajadores de cada puesto cobran con esta frecuencia, salvo que su ficha diga otra.</div><div class="prows" id="chCar"></div><div class="addrow"><input id="inCar" placeholder="Nuevo puesto, p. ej. Cajero" aria-label="Nuevo puesto"><button type="button" class="btn sm" data-addc="cargos">Agregar</button></div></div>
+      </div></div>
+      <div class="acts" style="grid-column:1/-1"><button class="btn" type="submit">Guardar empresa</button></div>
+    </form>
+  </section>
+</main>
+</div>
+
+<style>
+.ov{position:fixed;inset:0;background:rgba(8,15,12,.45);backdrop-filter:blur(2px);opacity:0;pointer-events:none;transition:opacity .2s;z-index:10}
+.ov.on{opacity:1;pointer-events:auto}
+.pan{position:fixed;top:0;right:0;bottom:0;width:min(620px,100%);background:var(--bg);z-index:11;transform:translateX(100%);transition:transform .25s cubic-bezier(.2,.8,.2,1);overflow-y:auto;box-shadow:-20px 0 40px rgba(0,0,0,.18)}
+.pan.on{transform:none}
+.pnh{position:sticky;top:0;background:var(--card);border-bottom:1px solid var(--line);padding:14px 20px;display:flex;align-items:center;gap:12px;z-index:1}
+.pnh h2{margin:0;font-size:19px;flex:1;font-weight:800;letter-spacing:-.01em}
+.x{border:0;background:var(--soft);width:40px;height:40px;border-radius:11px;font-size:22px;color:var(--mut)}
+.pb{padding:18px 20px 40px}
+.blk{background:var(--card);border-radius:16px;padding:16px;margin-bottom:12px;box-shadow:var(--sh)}
+.blk h3{font-size:15px;margin:0 0 12px;font-weight:700}
+.seg{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+@media(max-width:480px){.seg{grid-template-columns:minmax(0,1fr)}}
+.seg button{min-height:56px;border-radius:12px;border:1.5px solid var(--line);background:var(--soft);text-align:left;padding:8px 12px;font-weight:700;font-size:14px;transition:border-color .12s,background .12s}
+.seg button small{display:block;font-size:12px;color:var(--mut);font-weight:500}
+.seg button.on{border-color:var(--acc);background:var(--acc2)}
+.doc{display:flex;gap:10px;align-items:center;flex-wrap:wrap;padding:11px 12px;background:var(--soft);border-radius:12px;margin-bottom:8px}
+.doc .dn{flex:1 1 200px}.doc .dn b{font-size:14.5px}
+.doc .dn small{display:block;color:var(--mut);font-size:12.5px;overflow-wrap:anywhere}
+.doc a,.up{font-size:13.5px;font-weight:600;min-height:34px;display:inline-flex;align-items:center;padding:0 12px;border-radius:9px;border:1px solid var(--line);background:var(--card);color:var(--ink);text-decoration:none;cursor:pointer}
+.up input{display:none}
+.doc .xx{border:0;background:transparent;color:var(--warn);font-size:13.5px;font-weight:600;min-height:34px}
+.pact{position:sticky;bottom:0;background:var(--bg);padding:12px 0 4px;display:flex;gap:10px;flex-wrap:wrap;align-items:center}
+.refs{display:grid;gap:8px}
+.ref{display:grid;grid-template-columns:minmax(0,1.3fr) minmax(0,1fr) auto;gap:8px;align-items:center}
+.ref input[type=text]{min-height:40px;border:1px solid var(--line);border-radius:10px;background:var(--soft);padding:0 10px;font-size:15px}
+.mod{position:fixed;left:50%;top:50%;transform:translate(-50%,-46%);opacity:0;pointer-events:none;width:min(480px,calc(100% - 28px));background:var(--card);border-radius:18px;box-shadow:0 30px 60px rgba(0,0,0,.3);padding:22px;z-index:12;transition:opacity .18s,transform .18s}
+.mod.on{opacity:1;pointer-events:auto;transform:translate(-50%,-50%)}
+.mod h2{margin:0 0 6px;font-size:20px;font-weight:800}
+.mod p{margin:0 0 14px;color:var(--mut);font-size:14px}
+.gate{position:fixed;inset:0;background:linear-gradient(160deg,#0b3b2e,#0e5a43);display:grid;place-items:center;z-index:30;padding:16px}
+.gcard{background:var(--card);border-radius:22px;padding:28px;width:min(440px,100%);box-shadow:0 30px 80px rgba(0,0,0,.35);animation:rise .3s both}
+.gcard h2{margin:0 0 6px;font-size:22px;font-weight:800}.gcard p{color:var(--mut);margin:0 0 16px;font-size:14.5px}
+.gcard .fg{grid-template-columns:minmax(0,1fr)}
+.me{display:flex;align-items:center;gap:10px;color:#dbe9e3;font-size:12px}.me-mail{display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;color:#9fbfb2}.me img{width:30px;height:30px;border-radius:50%}.me b{display:block;color:#fff;font-size:13.5px}
+.lcard{background:var(--card);border-radius:16px;box-shadow:var(--sh);padding:18px;margin-bottom:14px}
+.lhead{display:flex;gap:12px;align-items:center;flex-wrap:wrap;margin-bottom:12px}.lhead h3{margin:0;font-size:18px;font-weight:800;flex:1}
+.lgrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px;margin-bottom:12px}
+.lgrid label input,.lgrid label select{min-height:38px}
+.urow{display:flex;align-items:center;gap:10px;padding:8px 0;border-top:1px solid var(--line)}.urow>div{flex:1}.urow select{min-height:34px;border:1px solid var(--line);border-radius:9px;background:var(--soft);padding:0 8px;color:var(--ink)}
+.seats{display:flex;gap:4px;align-items:center}.seat{width:22px;height:8px;border-radius:99px;background:var(--line)}.seat.u{background:var(--acc)}.seat.x{background:var(--warn)}
+.toast{position:fixed;left:50%;bottom:22px;transform:translate(-50%,20px);opacity:0;background:#0f1a16;color:#fff;padding:12px 18px;border-radius:12px;font-size:14px;font-weight:600;z-index:20;transition:opacity .2s,transform .2s;max-width:calc(100% - 28px);box-shadow:0 10px 30px rgba(0,0,0,.25)}
+.toast.on{opacity:1;transform:translate(-50%,0)}
+.toast.w{background:var(--warn)}
+.pay select,.pay input{min-height:36px;border:1px solid var(--line);border-radius:9px;background:var(--soft);padding:0 8px;font-size:14.5px}
+.pay input[type=date]{width:148px}.pay input.op{width:110px}.pay input.num{width:92px;text-align:right;font-variant-numeric:tabular-nums}.pay input.mot{width:150px}.pay input.num{width:84px}
+.tsel{display:flex;align-items:center;gap:8px;font-size:13px;white-space:nowrap}.tsel select{min-height:42px;border:1px solid var(--line);border-radius:11px;background:var(--card);padding:0 10px;font-size:15px;font-weight:600;color:var(--ink);margin:0}
+.paid{display:inline-flex;align-items:center;gap:7px;font-size:13.5px;font-weight:600;white-space:nowrap;cursor:pointer}
+.paid input{width:19px;height:19px;accent-color:var(--acc)}
+.bar{height:8px;background:var(--soft);border-radius:99px;overflow:hidden;border:1px solid var(--line)}
+.bar i{display:block;height:100%;background:linear-gradient(90deg,#34d399,var(--acc));border-radius:99px;transition:width .6s cubic-bezier(.2,.8,.2,1)}
+.ring{width:120px;height:120px;flex:none}
+.ctl{display:grid;grid-template-columns:auto minmax(0,1fr) minmax(0,1fr);gap:16px;align-items:stretch;margin-bottom:16px}
+@media(max-width:980px){.ctl{grid-template-columns:minmax(0,1fr)}}
+.big{display:flex;gap:18px;align-items:center}
+.big b{font-size:28px;font-weight:800;letter-spacing:-.02em;display:block;white-space:nowrap}
+</style>
+<div class="ov" id="ov"></div>
+<aside class="pan" id="pan" aria-label="Ficha">
+  <div class="pnh"><div class="av" id="pAv"></div><h2 id="pt">Nuevo trabajador</h2><button class="x" id="cerrar" aria-label="Cerrar">×</button></div>
+  <form class="pb" id="form" autocomplete="off">
+    <div class="blk" id="bSit"><h3>Situación laboral</h3>
+      <div class="seg" id="seg">
+        <button type="button" data-s="indefinido">Indefinido<small>En planilla</small></button>
+        <button type="button" data-s="modalidad">Sujeto a modalidad<small>Plazo fijo</small></button>
+        <button type="button" data-s="fuera">Fuera de planilla<small>En formalización</small></button>
+      </div>
+    </div>
+    <div class="blk" id="bPost"><h3>Proceso de selección</h3><div class="fg">
+      <label>Puesto al que postula<select name="puesto" data-add="cargos"></select></label>
+      <label>Fecha de postulación<input name="fechaPost" type="date"></label>
+      <label>Estado del proceso<select name="proceso"><option value="eval">En evaluación</option><option value="sel">Seleccionado</option><option value="desc">Descartado</option></select></label>
+      <label>Local de interés<select name="localPost" data-add="locales"></select></label>
+      <label class="full chk"><input type="checkbox" name="vDni"> DNI verificado con el documento original</label>
+      <label class="full">Referencias laborales</label>
+      <div class="full refs" id="refs"></div>
+      <label class="full">Resultado de entrevista / observaciones<textarea name="obsPost"></textarea></label>
+    </div></div>
+    <div class="blk"><h3>Datos personales</h3><div class="fg">
+      <label class="full">Apellidos y nombres<input name="nombre" required></label>
+      <label>DNI<input name="dni" inputmode="numeric" maxlength="8"></label>
+      <label>Celular<input name="telefono" inputmode="tel"></label>
+      <label class="full">Domicilio<input name="domicilio"></label>
+      <label>Correo<input name="correo" type="email"></label>
+      <label>Fecha de nacimiento<input name="nacimiento" type="date"></label>
+      <label>Grado académico<select name="grado"><option value="">Seleccionar</option><option>Secundaria incompleta</option><option>Secundaria completa</option><option>Técnico en curso</option><option>Técnico titulado</option><option>Universitario en curso</option><option>Bachiller</option><option>Titulado</option><option>Maestría</option><option>Doctorado</option></select></label>
+      <label>Carrera y centro de estudios<input name="carrera" placeholder="Técnico en farmacia · IESTP"></label>
+    </div></div>
+    <div id="bWork">
+      <div class="blk"><h3>Puesto</h3><div class="fg">
+        <label>Cargo<select name="cargo" data-add="cargos"></select></label>
+        <label>Local<select name="local" data-add="locales"></select></label>
+        <label>Fecha de ingreso<input name="ingreso" type="date"></label>
+        <label>Régimen laboral<select name="regimen"><option value="">El de la empresa</option><option value="micro">Microempresa</option><option value="pequena">Pequeña empresa</option><option value="general">Régimen general</option></select></label>
+      </div></div>
+      <div class="blk" id="bPlan"><h3>Contrato y remuneración</h3><div class="fg">
+        <label id="lMod">Modalidad<select name="modalidad"><option value="">Seleccionar</option><option>Inicio o incremento de actividad</option><option>Necesidad de mercado</option><option>Reconversión empresarial</option><option>Ocasional</option><option>Suplencia</option><option>Emergencia</option><option>Obra determinada o servicio específico</option><option>Intermitente</option><option>De temporada</option></select></label>
+        <label id="lCausa" class="full">Causa objetiva del contrato<textarea name="causa" placeholder="Ej.: apertura del local Botica 3 y aumento de la demanda"></textarea></label>
+        <label>Inicio del contrato<input name="inicio" type="date"></label>
+        <label id="lFin">Fin del contrato<input name="fin" type="date"></label>
+        <label>Remuneración mensual (S/)<input name="sueldo" type="number" step="0.01" min="0"></label>
+        <label>Sistema de pensiones<select name="pension"><option value="">Seleccionar</option><option>ONP</option><option>AFP Integra</option><option>AFP Prima</option><option>AFP Profuturo</option><option>AFP Habitat</option></select></label>
+        <label>Comisión AFP<select name="afpTipo"><option value="mixta">Mixta (sobre saldo)</option><option value="flujo">Sobre el flujo</option></select></label>
+        <label>CUSPP<input name="cuspp"></label>
+        <label class="full chk"><input type="checkbox" name="asigFam"> Asignación familiar (hijos menores de 18 años)</label>
+        <label class="full chk"><input type="checkbox" name="fondos"> Maneja fondos (caja chica, depósitos, rendición de cuentas)</label>
+      </div></div>
+      <div class="blk" id="bFuera"><h3>Vínculo actual</h3><div class="fg">
+        <label>Forma de pago actual<select name="vinculo"><option>Recibo por honorarios</option><option>Sin contrato formal</option><option>Otro</option></select></label>
+        <label>Fecha prevista para entrar a planilla<input name="formaliza" type="date"></label>
+        <label>Pago mensual (S/)<input name="sueldoF" type="number" step="0.01" min="0"></label>
+      </div></div>
+      <div class="blk"><h3>Forma de pago</h3><div class="fg">
+        <label>Frecuencia de pago<select name="periodicidad"><option value="">Según su puesto (o la empresa)</option><option value="quincenal">Quincenal</option><option value="mensual">Mensual</option><option value="semanal">Semanal</option><option value="diario">Diario</option></select></label>
+        <label>Medio habitual<select name="metodo"><option value="transferencia">Transferencia bancaria</option><option value="yape">Yape</option><option value="efectivo">Efectivo</option></select></label>
+        <label>Monto 1.ª quincena (S/)<input name="adelanto" type="number" step="0.01" placeholder="El de la empresa"></label>
+        <label>Banco<input name="banco"></label>
+        <label>N.° de cuenta<input name="cuenta"></label>
+        <label>Celular Yape<input name="yape" inputmode="tel"></label>
+      </div></div>
+      <div class="blk" id="bCese"><h3>Cese</h3><p class="msg" id="ceseTxt" style="margin:0"></p></div>
+    </div>
+    <div class="blk"><h3>Documentos escaneados</h3><p class="msg" id="docMsg" style="margin:-4px 0 10px"></p><div id="docs"></div></div>
+    <div class="blk"><label>Notas<textarea name="notas"></textarea></label></div>
+    <div class="pact"><button class="btn" type="submit" id="gBtn">Guardar</button><button class="btn gh" type="button" id="contratar">Contratar</button><button class="btn gh" type="button" id="cancelar">Cancelar</button><span class="msg" id="estadoG"></span></div>
+  </form>
+</aside>
+
+<div class="mod" id="mCese" role="dialog" aria-modal="true" aria-labelledby="mCeseT">
+  <h2 id="mCeseT">Dar de cese</h2><p id="mCeseP"></p>
+  <div class="fg">
+    <label>Fecha de cese<input type="date" id="ceFecha"></label>
+    <label>Motivo<select id="ceMot"><option>Renuncia voluntaria</option><option>Término de contrato</option><option>Mutuo disenso</option><option>Despido</option><option>Abandono de trabajo</option><option>Fallecimiento</option><option>Otro</option></select></label>
+    <label class="full">Observación<textarea id="ceObs"></textarea></label>
+  </div>
+  <p class="msg" style="margin:10px 0 0" id="ceNota"></p>
+  <div class="acts" style="margin-top:16px"><button class="btn red" id="ceOk">Registrar cese</button><button class="btn gh" data-close>Cancelar</button></div>
+</div>
+<div class="mod" id="mDel" role="dialog" aria-modal="true" aria-labelledby="mDelT">
+  <h2 id="mDelT">Eliminar registro</h2><p id="mDelP"></p>
+  <div class="acts"><button class="btn red" id="delOk">Sí, eliminar</button><button class="btn gh" data-close>Cancelar</button></div>
+</div>
+<div class="mod" id="mAdd" role="dialog" aria-modal="true" aria-labelledby="mAddT">
+  <h2 id="mAddT">Agregar</h2><p id="mAddP">Quedará disponible para todos los trabajadores de esta empresa.</p>
+  <label><span id="mAddL">Nombre</span><input id="adIn"></label>
+  <div class="acts" style="margin-top:16px"><button class="btn" id="adOk">Agregar</button><button class="btn gh" id="adNo">Cancelar</button></div>
+</div>
+<div class="gate" id="gate"><div class="gcard"><div class="logo" style="color:var(--ink);padding:0;margin-bottom:14px"><i style="color:#fff">P</i>Planilla</div><div id="gBodyG"><h2>Cargando…</h2><p>Un momento.</p></div></div></div>
+<div class="toast" id="toast" role="status"></div>
+<datalist id="cargos"><option>Administradora general</option><option>Contador general</option><option>Encargado de botica</option><option>Técnico en farmacia</option><option>Asistente contable</option><option>Químico farmacéutico regente</option></datalist>
+<datalist id="locales"></datalist>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/jszip/3.10.1/jszip.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.119.2/dist/umd/supabase.js"></script>
+<script src="config.js"></script>
+<script>
+{
+const $=s=>document.querySelector(s),$$=s=>[...document.querySelectorAll(s)];
+const esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const num=v=>{const n=parseFloat(v);return isFinite(n)?n:0};
+const r2=n=>Math.round((n+Number.EPSILON)*100)/100;
+const S=n=>'S/ '+Number(n||0).toLocaleString('es-PE',{minimumFractionDigits:2,maximumFractionDigits:2});
+const f2=n=>Number(n||0).toFixed(2);
+const DOCS={contrato:'Contrato de trabajo firmado',funciones:'Compromiso de funciones laborales',cese:'Documento de cese laboral',fondos:'Compromiso de manejo de fondos',dni:'Copia de DNI',cv:'Currículum vitae',dj:'Declaración jurada de antecedentes',cul:'Certificado Único Laboral (CUL)',titulo:'Constancia de grado o título',carta:'Carta de renuncia o liquidación'};
+const ADM=/administrador|contador|asistente contable/i;
+const REG={micro:'Microempresa',pequena:'Pequeña empresa',general:'Régimen general'};
+const MET={transferencia:'Transferencia',yape:'Yape',efectivo:'Efectivo'};
+const PROC={eval:['En evaluación','a'],sel:['Seleccionado','ok'],desc:['Descartado','n']};
+const MESES=['enero','febrero','marzo','abril','mayo','junio','julio','agosto','septiembre','octubre','noviembre','diciembre'];
+const MC=['Ene','Feb','Mar','Abr','May','Jun','Jul','Ago','Set','Oct','Nov','Dic'];
+const DEF_CARGOS=['Administradora general','Contador general','Encargado de botica','Técnico en farmacia','Asistente contable','Químico farmacéutico regente'];
+const DEF_EMP={frecuencia:'quincenal',cargos:DEF_CARGOS,nombre:'Nueva empresa',ruc:'',ciudad:'',direccion:'',actividad:'',representante:'',dniRep:'',regimen:'micro',locales:[],essalud:false,rmv:1230,uit:5500,adelanto:600,rma:12672.65,prima:1.37,onp:13,com:{Habitat:1.47,Integra:1.55,Prima:1.60,Profuturo:1.69},codVale:'0903',codBono:'0111'};
+const AVC=['#0e7a56','#2563eb','#9333ea','#db2777','#ea580c','#0891b2','#4d7c0f','#b45309'];
+
+let db=null,assets=null,dl=null;
+let emps=[],workers=[],plans={},plan=null,planUnsub=null,planDirty=false,saveT=null,tpls={};
+let gT='todas';let eid=null,view='personal',pF='act',sF='eval',gF='todos',edit=null,mode='w',sit='indefinido',work={},refs=[],tplSel='contrato_indefinido',target=null;
+try{eid=localStorage.getItem('pl_emp')}catch(_){}
+const hoy=()=>{const d=new Date();d.setHours(0,0,0,0);return d};
+const ymd=d=>d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');
+const pd=s=>{if(!s)return null;const[y,m,d]=String(s).split('-').map(Number);return new Date(y,(m||1)-1,d||1)};
+const fd=s=>{const d=pd(s);return d?d.toLocaleDateString('es-PE',{day:'2-digit',month:'long',year:'numeric'}):''};
+const fds=s=>{const d=pd(s);return d?d.toLocaleDateString('es-PE',{day:'2-digit',month:'short',year:'numeric'}):''};
+const dias=s=>{const d=pd(s);return d?Math.round((d-hoy())/864e5):null};
+let per=(()=>{const d=hoy();return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')})();
+const perTxt=p=>{const[y,m]=p.split('-');return MESES[+m-1]+' '+y};
+const E=()=>{const e=emps.find(x=>x.id===eid)||{};return{...DEF_EMP,...e,com:{...DEF_EMP.com,...(e.com||{})}}};
+const mine=w=>(w.empresaId||emps[0]?.id)===eid;
+const W=()=>workers.filter(w=>mine(w)&&w.estado!=='postulante');
+const P=()=>workers.filter(w=>mine(w)&&w.estado==='postulante');
+const regOf=w=>w.regimen||E().regimen;
+const activo=w=>w.estado!=='cesado'&&w.estado!=='postulante';
+const ini=n=>String(n||'?').split(/\s+/).filter(Boolean).slice(0,2).map(s=>s[0]).join('').toUpperCase();
+const avc=n=>{let h=0;for(const c of String(n))h=(h*31+c.charCodeAt(0))>>>0;return AVC[h%AVC.length]};
+const av=n=>`<span class="av" style="background:${avc(n)}">${esc(ini(n))}</span>`;
+let tT;function toast(t,w){const el=$('#toast');el.textContent=t;el.className='toast on'+(w?' w':'');clearTimeout(tT);tT=setTimeout(()=>el.className='toast',3200)}
+
+/* ---------- Personal ---------- */
+function req(w){if(w.situacion==='fuera')return[];const r=['contrato','funciones','cese'];if(w.fondos)r.push('fondos');return r}
+function faltan(w){return req(w).filter(k=>!(w.docs&&w.docs[k]))}
+function venc(w){if(w.situacion!=='modalidad'||!activo(w))return null;if(!w.fin)return{t:'p',x:'Sin fecha de fin'};const d=dias(w.fin);if(d<0)return{t:'p',x:'Vencido hace '+(-d)+' días'};if(d<=30)return{t:'a',x:'Vence en '+d+' días'};return null}
+const kpi=(v,l,c='')=>`<div class="kpi ${c}"><b>${v}</b><span>${l}</span></div>`;
+function renderPersonal(){
+  const L=W(),act=L.filter(activo),pl=act.filter(w=>w.situacion!=='fuera');
+  const pend=pl.filter(w=>faltan(w).length),porV=pl.filter(venc);
+  $('#pK').innerHTML=kpi(act.length,'Trabajadores activos','ok')+kpi(pl.length,'En planilla')+kpi(act.filter(w=>w.situacion==='modalidad').length,'Sujetos a modalidad')+kpi(act.filter(w=>w.situacion==='fuera').length,'Fuera de planilla')+kpi(pend.length,'Con documentos pendientes',pend.length?'w':'')+kpi(L.filter(w=>w.estado==='cesado').length,'Cesados (historial)');
+  const al=[];
+  for(const w of porV){const v=venc(w);al.push(`<div class="al ${v.t==='a'?'a':''}"><span class="ic">!</span><div><b>${esc(w.nombre)}</b><small>${esc(v.x)}${w.fin?' · '+esc(fds(w.fin)):''}</small></div><button class="btn gh sm" data-open="${esc(w.id)}">Abrir</button></div>`)}
+  for(const w of pend.slice(0,6))al.push(`<div class="al"><span class="ic">${faltan(w).length}</span><div><b>${esc(w.nombre)}</b><small>Falta: ${faltan(w).map(k=>esc(DOCS[k])).join(', ')}</small></div><button class="btn gh sm" data-open="${esc(w.id)}">Subir</button></div>`);
+  if(pend.length>6)al.push(`<p class="msg" style="margin:0">Y ${pend.length-6} más con documentos pendientes: usa la pestaña Con pendientes.</p>`);
+  $('#pA').innerHTML=al.join('');
+  const q=$('#q').value.trim().toLowerCase();
+  let v=L.filter(w=>!q||[w.nombre,w.dni,w.cargo,w.local].join(' ').toLowerCase().includes(q));
+  v=pF==='pend'?v.filter(w=>activo(w)&&faltan(w).length):pF==='venc'?v.filter(venc):pF==='ces'?v.filter(w=>w.estado==='cesado'):pF==='all'?v:v.filter(activo);
+  v.sort((a,b)=>String(a.nombre).localeCompare(String(b.nombre),'es'));
+  if(!L.length){$('#pG').innerHTML='<div class="empty">Aún no hay trabajadores en esta empresa. Usa <strong>+ Nuevo trabajador</strong>.</div>';return}
+  if(pF==='ces'||pF==='all'){$('#pG').innerHTML=v.length?tabla(v,true):'<div class="empty">Sin registros.</div>';return}
+  const G=[['indefinido','Contrato indefinido'],['modalidad','Sujetos a modalidad'],['fuera','Fuera de planilla']];
+  $('#pG').innerHTML=G.map(([k,t])=>{const r=v.filter(w=>w.situacion===k);if(!r.length)return'';return `<div class="sec"><h2>${t}<span class="pill n">${r.length}</span></h2>${tabla(r)}</div>`}).join('')||'<div class="empty">Nadie con este filtro.</div>';
+}
+function tabla(r,hist){return `<div class="tbl"><table class="stack hov"><thead><tr><th>Trabajador</th><th>Puesto</th><th>${hist?'Situación':'Contrato'}</th><th>Documentos</th><th>Estado</th><th></th></tr></thead><tbody>${r.map(w=>fila(w,hist)).join('')}</tbody></table></div>`}
+function fila(w,hist){
+  const k=w.situacion,f=faltan(w),vc=venc(w),docs=w.docs||{};
+  const dots=k==='fuera'?(Object.keys(docs).length?`<span class="dot">${Object.keys(docs).length} archivo(s)</span>`:'<span class="pill n">Opcional</span>'):req(w).map(d=>`<span class="dot ${docs[d]?'':'p'}">${docs[d]?'✓':'✕'} ${({contrato:'Contrato',funciones:'Funciones',cese:'Cese',fondos:'Fondos'})[d]}</span>`).join('');
+  let est;
+  if(w.estado==='cesado')est=`<span class="pill n">Cesado ${esc(fds(w.ceseFecha))}</span>`;else if(k==='fuera')est='<span class="pill n">En formalización</span>';else if(f.length)est=`<span class="pill p">Pendiente (${f.length})</span>`;else if(vc)est=`<span class="pill ${vc.t}">${esc(vc.x)}</span>`;else est='<span class="pill ok">Completo</span>';
+  const con=w.estado==='cesado'?`${esc(w.ceseMotivo||'')}<small class="msm">Ingresó ${esc(fds(w.ingreso||w.inicio))||'—'}</small>`:k==='fuera'?esc(w.vinculo||''):k==='modalidad'?`${esc(w.modalidad||'Modalidad sin indicar')}<small class="msm">${w.inicio?esc(fds(w.inicio)):'—'} al ${w.fin?esc(fds(w.fin)):'—'}</small>`:`Desde ${w.inicio?esc(fds(w.inicio)):w.ingreso?esc(fds(w.ingreso)):'—'}<small class="msm">${esc(REG[regOf(w)])}</small>`;
+  const menu=w.estado==='cesado'?'<button data-a="open">Ver ficha</button><button data-a="react">Reincorporar</button>'+(role==='operador'?'':'<button class="r" data-a="del">Eliminar registro</button>'):`<button data-a="open">Ver ficha</button><button data-a="cese">Dar de cese</button>${role==='operador'?'':'<button class="r" data-a="del">Eliminar registro</button>'}`;
+  return `<tr data-id="${esc(w.id)}"><td><div class="who">${av(w.nombre)}<div><b>${esc(w.nombre)}</b><small>${w.dni?'DNI '+esc(w.dni):'Sin DNI'}${w.grado?' · '+esc(w.grado):''}</small></div></div></td><td>${esc(w.cargo||'—')}<small class="msm">${esc(w.local||'')}</small></td><td>${con}</td><td><div class="dots">${w.estado==='cesado'?'':dots}</div></td><td>${est}</td><td class="n"><div class="menu"><button class="kb" data-kb aria-label="Acciones">⋯</button><div class="dd">${menu}</div></div></td></tr>`;
+}
+
+/* ---------- Postulantes ---------- */
+function verif(w){const d=w.docs||{};const it=[['CV',!!d.cv],['Grado',!!w.grado],['DJ antecedentes',!!d.dj],['DNI',!!w.vDni],['Referencias',(w.refs||[]).some(r=>r.ok)]];if(w.proceso==='sel')it.push(['CUL',!!d.cul]);return it}
+function renderPost(){
+  const L=P();
+  $('#sK').innerHTML=kpi(L.filter(w=>(w.proceso||'eval')==='eval').length,'En evaluación','a')+kpi(L.filter(w=>w.proceso==='sel').length,'Seleccionados','ok')+kpi(L.filter(w=>w.proceso==='desc').length,'Descartados')+kpi(L.length,'Postulantes registrados');
+  let v=sF==='all'?L:L.filter(w=>(w.proceso||'eval')===sF);v.sort((a,b)=>String(b.fechaPost||'').localeCompare(String(a.fechaPost||'')));
+  $('#sG').innerHTML=v.length?`<div class="tbl"><table class="stack hov"><thead><tr><th>Postulante</th><th>Puesto</th><th>Grado académico</th><th>Verificación</th><th>Estado</th><th></th></tr></thead><tbody>${v.map(w=>{const it=verif(w),ok=it.filter(x=>x[1]).length;return `<tr data-id="${esc(w.id)}"><td><div class="who">${av(w.nombre)}<div><b>${esc(w.nombre)}</b><small>${w.dni?'DNI '+esc(w.dni):'Sin DNI'}${w.fechaPost?' · '+esc(fds(w.fechaPost)):''}</small></div></div></td><td>${esc(w.puesto||'—')}<small class="msm">${esc(w.localPost||'')}</small></td><td>${esc(w.grado||'—')}<small class="msm">${esc(w.carrera||'')}</small></td><td><div class="bar" style="width:110px;margin-bottom:5px"><i style="width:${Math.round(ok/it.length*100)}%"></i></div><small class="msm">${ok} de ${it.length}: ${it.filter(x=>!x[1]).map(x=>x[0]).join(', ')||'completa'}</small></td><td><span class="pill ${PROC[w.proceso||'eval'][1]}">${PROC[w.proceso||'eval'][0]}</span></td><td class="n"><div class="menu"><button class="kb" data-kb aria-label="Acciones">⋯</button><div class="dd"><button data-a="open">Ver ficha</button>${w.proceso==='sel'?'<button data-a="hire">Contratar</button>':''}<button class="r" data-a="del">Eliminar registro</button></div></div></td></tr>`}).join('')}</tbody></table></div>`:'<div class="empty">Sin postulantes en este estado. Registra uno con <strong>+ Nuevo postulante</strong>.</div>';
+}
+
+/* ---------- Ficha ---------- */
+const FIELDS=['nombre','dni','telefono','domicilio','correo','nacimiento','grado','carrera','cargo','local','ingreso','regimen','modalidad','causa','inicio','fin','sueldo','pension','afpTipo','cuspp','vinculo','formaliza','sueldoF','periodicidad','metodo','adelanto','banco','cuenta','yape','notas','puesto','fechaPost','proceso','localPost','obsPost'];
+function setSit(s){sit=s;$$('#seg button').forEach(b=>b.classList.toggle('on',b.dataset.s===s));$('#bPlan').hidden=s==='fuera';$('#bFuera').hidden=s!=='fuera';$('#lMod').hidden=$('#lFin').hidden=$('#lCausa').hidden=s!=='modalidad';renderDocs()}
+function renderDocs(){
+  const F=$('#form');let keys,r=[];
+  if(mode==='p'){keys=['cv','dj','titulo','dni'];if(F.proceso.value==='sel')keys.push('cul');$('#docMsg').textContent='El CV y la declaración jurada al postular. El CUL solo cuando lo eliges.'}
+  else{const w={situacion:sit,fondos:F.fondos.checked||ADM.test(F.cargo.value)};r=req(w);keys=sit==='fuera'?['contrato','dni','cv']:[...r,'dni','cv','cul','titulo'];if(edit&&edit.estado==='cesado')keys.push('carta');$('#docMsg').textContent=sit==='fuera'?'Opcionales mientras se formaliza.':'Los obligatorios aparecen como pendientes si faltan.'}
+  $('#docs').innerHTML=keys.map(k=>{const d=work[k],ob=r.includes(k);
+    return `<div class="doc"><div class="dn"><b>${esc(DOCS[k])}</b>${ob?'':' <span class="pill n">Opcional</span>'}<small>${d?'Subido '+esc(fds(d.fecha))+' · '+esc(d.nombre):(ob?'<span style="color:var(--warn)">Pendiente</span>':'Sin archivo')}</small></div>${d?`<a href="#" data-blob="${esc(d.id)}">Ver</a>`:''}${assets?`<label class="up">${d?'Reemplazar':'Subir'}<input type="file" accept="application/pdf,image/*" data-k="${k}"></label>`:''}${d?`<button type="button" class="xx" data-x="${k}">Quitar</button>`:''}</div>`}).join('');
+}
+function renderRefs(){while(refs.length<2)refs.push({n:'',t:'',ok:false});$('#refs').innerHTML=refs.map((r,i)=>`<div class="ref" data-i="${i}"><input type="text" data-r="n" placeholder="Empresa y contacto" value="${esc(r.n)}" aria-label="Referencia"><input type="text" data-r="t" placeholder="Teléfono" value="${esc(r.t)}" aria-label="Teléfono"><label class="chk"><input type="checkbox" data-r="ok" ${r.ok?'checked':''}> Verificada</label></div>`).join('')}
+function abrir(id,m){
+  edit=id?workers.find(w=>w.id===id):null;mode=m||(edit&&edit.estado==='postulante'?'p':'w');
+  const w=edit||(mode==='p'?{estado:'postulante',proceso:'eval',fechaPost:ymd(hoy())}:{situacion:'indefinido',estado:'activo',periodicidad:'',metodo:'transferencia',afpTipo:'mixta'});
+  const F=$('#form');F.reset();
+  for(const n of ['local','localPost','cargo','puesto'])fillSel(F[n],w[n]);
+  const dflt={vinculo:'Recibo por honorarios',periodicidad:'',metodo:'transferencia',afpTipo:'mixta',proceso:'eval'};
+  for(const n of FIELDS)if(F[n])F[n].value=w[n]??dflt[n]??'';
+  F.fondos.checked=!!w.fondos;F.asigFam.checked=!!w.asigFam;F.vDni.checked=!!w.vDni;work={...(w.docs||{})};refs=(w.refs||[]).map(r=>({...r}));renderRefs();
+  $('#pt').textContent=edit?w.nombre:(mode==='p'?'Nuevo postulante':'Nuevo trabajador');$('#pAv').outerHTML=`<span class="av" id="pAv" style="background:${avc(w.nombre||'?')}">${esc(ini(w.nombre||'+'))}</span>`;
+  $('#bPost').hidden=mode!=='p';$('#bSit').hidden=$('#bWork').hidden=mode==='p';$('#contratar').hidden=!(mode==='p'&&edit);
+  $('#bCese').hidden=!(edit&&edit.estado==='cesado');if(edit&&edit.estado==='cesado')$('#ceseTxt').textContent=`Cesó el ${fd(edit.ceseFecha)} por ${edit.ceseMotivo||'motivo no indicado'}.${edit.ceseObs?' '+edit.ceseObs:''}`;
+  $('#estadoG').textContent='';
+  if(mode==='p')renderDocs();else setSit(w.situacion||'indefinido');
+  $('#ov').classList.add('on');$('#pan').classList.add('on');$('#pan').scrollTop=0;
+}
+const lista=k=>{const e=E();const L=[...(k==='cargos'?(e.cargos||DEF_CARGOS):(e.locales||[]))];return L};
+function fillSel(sel,cur){const k=sel.dataset.add,L=lista(k);if(cur&&!L.includes(cur))L.push(cur);const nm=k==='cargos'?'puesto':'local';sel.innerHTML=`<option value="">Seleccionar ${nm}</option>`+L.map(l=>`<option value="${esc(l)}">${esc(l)}</option>`).join('')+`<option value="__add">+ Agregar ${nm}…</option>`;sel.value=cur||'';sel.dataset.prev=sel.value}
+let addSel=null;
+function pedirNuevo(sel){addSel=sel;const nm=sel.dataset.add==='cargos'?'puesto':'local';$('#mAddT').textContent='Agregar '+nm;$('#mAddL').textContent='Nombre del '+nm;$('#adIn').value='';$('#mAdd').classList.add('on');setTimeout(()=>$('#adIn').focus(),50)}
+async function agregarItem(k,v){v=String(v||'').trim();if(!v)return false;const e={...E(),id:eid};const L=[...lista(k)];if(L.some(x=>x.toLowerCase()===v.toLowerCase())){toast('Ya existe: '+v,1);return true}L.push(v);e[k]=L;try{await put('empresas',eid,e);emps=emps.map(x=>x.id===eid?e:x);toast((k==='cargos'?'Puesto':'Local')+' agregado: '+v);return true}catch(_){toast('No se pudo agregar.',1);return false}}
+async function quitarItem(k,v){const e={...E(),id:eid};e[k]=lista(k).filter(x=>x!==v);try{await put('empresas',eid,e);emps=emps.map(x=>x.id===eid?e:x);renderCfg();toast('Quitado: '+v)}catch(_){toast('No se pudo quitar.',1)}}
+function cerrar(){$('#ov').classList.remove('on');$('#pan').classList.remove('on');$$('.mod').forEach(m=>m.classList.remove('on'));edit=null}
+async function guardar(e){
+  e&&e.preventDefault();const F=$('#form');const g=n=>F[n].value.trim();if(!g('nombre')){F.nombre.focus();return null}
+  const id=edit?edit.id:'t'+Date.now().toString(36)+Math.random().toString(36).slice(2,6);
+  const w={...(edit||{}),id,empresaId:edit?.empresaId||eid,docs:work,actualizado:new Date().toISOString()};
+  for(const n of FIELDS)w[n]=g(n);
+  w.vDni=F.vDni.checked;w.refs=refs.filter(r=>r.n||r.t);
+  if(mode==='p'){w.estado='postulante'}else{w.estado=edit&&edit.estado==='cesado'?'cesado':'activo';w.situacion=sit;w.asigFam=F.asigFam.checked;w.fondos=sit!=='fuera'&&(F.fondos.checked||ADM.test(w.cargo));if(sit!=='modalidad'){w.modalidad='';w.fin='';w.causa=''}}
+  $('#estadoG').textContent='Guardando…';
+  try{await put('trabajadores',id,w);if(e){cerrar();toast('Guardado: '+w.nombre)}return w}catch(err){$('#estadoG').textContent='No se pudo guardar ('+(err&&err.code||'error')+').';return null}
+}
+async function contratar(){const w=await guardar();if(!w)return;edit={...w};mode='w';edit.estado='activo';edit.cargo=edit.cargo||edit.puesto;edit.local=edit.local||edit.localPost;edit.ingreso=edit.ingreso||ymd(hoy());edit.situacion='indefinido';
+  const id=edit.id;workers=workers.map(x=>x.id===id?edit:x);abrir(id,'w');toast('Completa contrato y remuneración y pulsa Guardar')}
+async function subir(inp){
+  const f=inp.files[0];if(!f||!assets)return;const k=inp.dataset.k;const lab=inp.closest('.up');lab.firstChild.textContent='Subiendo…';
+  try{const r=await assets.upload(f);work[k]={id:r.id,nombre:f.name,fecha:ymd(hoy())};renderDocs();$('#estadoG').textContent='Archivo listo: pulsa Guardar.'}
+  catch(err){lab.firstChild.textContent='Subir';toast('No se pudo subir: '+(err&&err.message||'error'),1)}
+}
+function abrirCese(w){target=w;$('#mCeseP').textContent=w.nombre+(w.situacion!=='fuera'?' · en planilla':'');$('#ceFecha').value=ymd(hoy());$('#ceObs').value='';$('#ceMot').value=w.situacion==='modalidad'&&w.fin&&dias(w.fin)<=0?'Término de contrato':'Renuncia voluntaria';
+  $('#ceNota').textContent=w.situacion!=='fuera'?'Recuerda dar de baja en el T-Registro dentro del día hábil siguiente al cese y pagar la liquidación dentro de 48 horas. Puedes subir la carta de renuncia o la liquidación en su ficha.':'';
+  $('#ov').classList.add('on');$('#mCese').classList.add('on')}
+async function registrarCese(){const w=target;if(!w)return;const d={...w,estado:'cesado',ceseFecha:$('#ceFecha').value,ceseMotivo:$('#ceMot').value,ceseObs:$('#ceObs').value.trim()};
+  try{await put('trabajadores',w.id,d);cerrar();toast(w.nombre+' pasó a cesados. Su historial se conserva.')}catch(_){toast('No se pudo registrar el cese.',1)}}
+function abrirDel(w){target=w;$('#mDelP').textContent=`Se borrará la ficha de ${w.nombre} y sus documentos escaneados. Si dejó de trabajar, usa mejor “Dar de cese” para conservar su historial. Esto no se puede deshacer.`;$('#ov').classList.add('on');$('#mDel').classList.add('on')}
+async function eliminar(){const w=target;if(!w)return;try{await del('trabajadores',w.id);if(assets)for(const d of Object.values(w.docs||{}))try{await assets.delete(d.id)}catch(_){}cerrar();toast('Registro eliminado.')}catch(_){toast('No se pudo eliminar.',1)}}
+async function reincorporar(w){const d={...w,estado:'activo'};delete d.ceseFecha;delete d.ceseMotivo;delete d.ceseObs;try{await put('trabajadores',w.id,d);toast(w.nombre+' reincorporado.')}catch(_){toast('No se pudo reincorporar.',1)}}
+
+/* ---------- Periodo ---------- */
+function renderPer(){
+  const y=+per.split('-')[0],m=+per.split('-')[1],cy=hoy().getFullYear();const ys=[];for(let i=cy-3;i<=cy+1;i++)ys.push(i);
+  const html=`<select data-y aria-label="Año">${ys.map(v=>`<option ${v===y?'selected':''}>${v}</option>`).join('')}</select><div class="mons">${MC.map((t,i)=>{const p=y+'-'+String(i+1).padStart(2,'0');const pl=plans[eid+'_'+p.replace('-','')];return `<button data-mo="${i+1}" class="${i+1===m?'on':''}" title="${pl?(pl.estado==='cerrada'?'Planilla cerrada':'Planilla en borrador'):'Sin planilla'}">${t}${pl?`<i class="${pl.estado==='cerrada'?'c':'b'}"></i>`:''}</button>`}).join('')}</div>`;
+  $$('[data-per]').forEach(el=>el.innerHTML=html);
+}
+function setPer(p){per=p;loadPlan();renderPer();refresh()}
+
+/* ---------- Planilla: cálculo ---------- */
+const conc=k=>!!(plan&&plan.conceptos&&plan.conceptos[k]);
+const val=(f,k)=>conc(k)?num(f[k]):0;
+function mesesSem(w,p){const[y,m]=p.split('-').map(Number);const a=new Date(y,m<=6?0:6,1);const fin=new Date(y,m,0);const ing=pd(w.ingreso||w.inicio)||a;if(ing>fin)return 0;const d=ing>a?ing:a;let n=(fin.getFullYear()-d.getFullYear())*12+fin.getMonth()-d.getMonth()+1;if(d.getDate()>1)n--;return Math.max(0,Math.min(6,n))}
+function gratiSug(w,p){const reg=regOf(w);if(reg==='micro'||w.situacion==='fuera')return 0;const fac=reg==='general'?1:.5;return r2((num(w.sueldo)+(w.asigFam?E().rmv*.1:0))*fac*mesesSem(w,p)/6)}
+function nuevaFila(w){return{dias:30,extras:0,bono:0,hext:0,otros:0,desc:0,canasta:0,pavo:0,vale:0,grati:gratiSug(w,plan.periodo),q1:null,pago:{},boleta:false}}
+function calc(w,f){
+  const e=E(),reg=regOf(w),en=w.situacion!=='fuera';
+  const dd=Math.min(30,Math.max(0,num(f.dias)));
+  const extrasT=r2(num(f.extras)+tsum(w,f,'extras')),bonoT=r2(num(f.bono)+tsum(w,f,'bono')),desc=r2(num(f.desc)+tsum(w,f,'desc'));
+  if(!en){const base=r2(num(w.sueldoF||w.sueldo)*dd/30);const bruto=r2(base+extrasT+bonoT+num(f.otros));const ret=w.vinculo==='Recibo por honorarios'&&bruto>1500?r2(bruto*.08):0;return{en,base,bruto,ret,desc,extrasT,bonoT,neto:r2(bruto-ret-desc),pen:0,r5:0,ess:0,asig:0,bonif:0,grati:0,especie:0,dias:dd}}
+  const basico=r2(num(w.sueldo)*dd/30),asig=w.asigFam?r2(e.rmv*.1):0;
+  const rem=r2(basico+asig+extrasT+bonoT+num(f.hext)+num(f.otros));
+  const grati=val(f,'grati'),afEss=reg!=='micro'||e.essalud,bonif=grati>0&&afEss?r2(grati*.09):0;
+  const especie=r2(val(f,'canasta')+val(f,'pavo')+val(f,'vale'));
+  let pen=0,afp=null;const p=w.pension||'';
+  if(p==='ONP')pen=r2(rem*e.onp/100);
+  else if(p.startsWith('AFP')){const n=p.slice(4),ap=r2(rem*.10),pr=r2(Math.min(rem,e.rma)*e.prima/100),co=w.afpTipo==='flujo'?r2(rem*num(e.com[n])/100):0;afp={n,ap,pr,co};pen=r2(ap+pr+co)}
+  const fac=reg==='general'?1:reg==='pequena'?.5:0;
+  const anual=rem*12+(num(w.sueldo)+asig)*fac*2*1.09+especie;let r5=0;const exc=anual-7*e.uit;
+  if(exc>0){const U=e.uit,T=[[5*U,.08],[15*U,.14],[15*U,.17],[10*U,.20],[1e12,.30]];let x=exc,imp=0;for(const[t,r]of T){const s=Math.min(x,t);imp+=s*r;x-=s;if(x<=0)break}r5=r2(imp/12)}
+  const ess=afEss?r2(Math.max(rem,e.rmv)*.09):0;
+  const ingDin=r2(rem+grati+bonif),neto=r2(ingDin-pen-r5-desc);
+  return{desc,extrasT,bonoT,en,basico,asig,rem,grati,bonif,especie,pen,afp,r5,ess,ingDin,neto,dias:dd};
+}
+const FREQ={quincenal:'Quincenal',mensual:'Mensual',semanal:'Semanal',diario:'Diario'};
+const freqOf=w=>{const e=E();return w.periodicidad||(e.cargoFreq||{})[w.cargo]||e.frecuencia||'quincenal'};
+const DOW=['dom','lun','mar','mié','jue','vie','sáb'];
+function tandas(w,f){
+  const fr=freqOf(w),[y,m]=(plan?plan.periodo:per).split('-').map(Number),last=new Date(y,m,0).getDate();
+  if(fr==='mensual')return[{k:'m',t:'Mensual'}];
+  if(fr==='semanal'){const r=[[1,7],[8,14],[15,21],[22,last]];return r.map((x,i)=>({k:'s'+(i+1),t:`Semana ${i+1} (${x[0]}–${x[1]})`}))}
+  if(fr==='diario'){const n=Math.max(1,Math.min(last,Math.round(num(f.dias))||last));const r=[];for(let i=1;i<=n;i++)r.push({k:'d'+String(i).padStart(2,'0'),t:`Día ${String(i).padStart(2,'0')} · ${DOW[new Date(y,m-1,i).getDay()]}`});return r}
+  return[{k:'q1',t:'1.ª quincena'},{k:'q2',t:'2.ª quincena'}];
+}
+function tget(f,k){const t=(f.t||{})[k];if(t)return t;if(k==='q1')return{base:f.q1,desc:f.d1,mot:f.m1};if(k==='q2')return{desc:f.d2,mot:f.m2};if(k==='m')return{desc:(num(f.d1)+num(f.d2))||'',mot:f.m2||f.m1};return{}}
+function tsum(w,f,fld){return tandas(w,f).reduce((a,t)=>a+num(tget(f,t.k)[fld]),0)}
+function defBase(w,f){const fr=freqOf(w),s=num(w.situacion==='fuera'?(w.sueldoF||w.sueldo):w.sueldo);if(fr==='quincenal')return num(w.adelanto)||E().adelanto;if(fr==='semanal')return r2(s*Math.min(30,num(f.dias))/30/4);if(fr==='diario')return r2(s/30);return 0}
+const adel=(w,f)=>{const d=tget(f,'q1');return d.base!=null&&d.base!==''?num(d.base):defBase(w,f)};
+function cuotas(w,f,c){
+  const ts=tandas(w,f),fr=freqOf(w);let acc=0;
+  const adj=ts.reduce((s,t)=>{const d=tget(f,t.k);return s+num(d.bono)+num(d.extras)-num(d.desc)},0);
+  const db=fr==='semanal'||fr==='diario'?r2(Math.max(0,c.neto-adj)/ts.length):defBase(w,f);
+  return ts.map((t,i)=>{const d=tget(f,t.k),bono=num(d.bono),extras=num(d.extras),desc=num(d.desc),mot=d.mot||'';
+    if(i<ts.length-1){const base=d.base!=null&&d.base!==''?num(d.base):db;const monto=r2(Math.max(0,base+bono+extras-desc));acc+=monto;return{k:t.k,t:t.t,base,bono,extras,desc,mot,monto,last:false}}
+    const monto=r2(c.neto-acc);return{k:t.k,t:t.t,base:r2(monto+desc-bono-extras),bono,extras,desc,mot,monto,last:true}});
+}
+/* ---------- Planilla: datos ---------- */
+const pid=p=>eid+'_'+p.replace('-','');
+function loadPlan(){if(planDirty)return;const d=plans[pid(per)];plan=d?JSON.parse(JSON.stringify(d)):{id:pid(per),empresaId:eid,periodo:per,estado:'borrador',filas:{},_nuevo:true}}
+let subE=null;
+function subPlans(){
+  if(db&&subE===eid&&planUnsub)return;
+  if(planUnsub){planUnsub();planUnsub=null}plans={};loadPlan();
+  if(!db||!eid)return;subE=eid;
+  planUnsub=db.collection('planillas').where('empresaId','==',eid).onSnapshot(s=>{plans={};for(const d of s.docs)plans[d.id]={...d.data(),id:d.id};loadPlan();renderPer();if(view==='planilla'&&document.activeElement&&document.activeElement.closest&&document.activeElement.closest('.pt'))return;refresh()},err=>toast('No se pudo leer las planillas ('+err.code+')',1));
+}
+const filasDe=()=>{const f=plan.filas||{};return workers.filter(w=>mine(w)&&f[w.id]).map(w=>({w,f:f[w.id]}))};
+function crearPlan(){const m=+per.split('-')[1];plan.filas={};const ws=W().filter(activo);for(const w of ws)plan.filas[w.id]=nuevaFila(w);plan.conceptos={grati:(m===7||m===12)&&ws.some(w=>w.situacion!=='fuera'&&regOf(w)!=='micro'),canasta:false,pavo:false,vale:false};delete plan._nuevo;guardarPlan();renderPlan();toast('Planilla de '+perTxt(per)+' creada con '+ws.length+' trabajadores')}
+function syncTrab(){let n=0;for(const w of W())if(activo(w)&&!plan.filas[w.id]){plan.filas[w.id]=nuevaFila(w);n++}if(n)guardarPlan();renderPlan();toast(n?n+' trabajadores agregados':'No hay trabajadores nuevos')}
+function guardarPlan(){planDirty=true;const el=$('#pSave');el.textContent='Guardando…';el.className='save w';clearTimeout(saveT);saveT=setTimeout(async()=>{
+  const d={...plan};delete d._nuevo;d.actualizado=new Date().toISOString();plans[d.id]=JSON.parse(JSON.stringify(d));
+  try{await put('planillas',plan.id,d);el.textContent='Guardado';el.className='save'}catch(err){el.textContent='No se guardó';toast('No se guardó la planilla ('+(err&&err.code||'error')+')',1)}
+  planDirty=false;renderPer()},700)}
+
+/* ---------- Planilla: vista ---------- */
+const CONC=[['grati','Gratificación'],['canasta','Canasta navideña'],['pavo','Vale por pavo'],['vale','Vale de consumo']];
+function renderPlan(){
+  if(view!=='planilla')return;
+  $('#plT').textContent='Planilla de '+perTxt(per);
+  if(plan._nuevo){$('#plBody').innerHTML=`<div class="empty"><p style="margin:0 0 14px;font-size:16px">Todavía no hay planilla de <strong>${esc(perTxt(per))}</strong>.</p><button class="btn" id="pCrear">Crear con los ${W().filter(activo).length} trabajadores activos</button></div>`;return}
+  const cerrada=plan.estado==='cerrada',dis=cerrada?'disabled':'';
+  const L=filasDe(),cs=L.map(x=>({...x,c:calc(x.w,x.f)})),csE=cs.filter(x=>x.c.en),csF=cs.filter(x=>!x.c.en);
+  const T=k=>r2(csE.reduce((a,x)=>a+num(x.c[k]),0)),TF=r2(csF.reduce((a,x)=>a+x.c.neto,0));
+  const nav=conc('canasta')||conc('pavo')||conc('vale');
+  const cols=[['dias','Días','d'],['extras','Días extras del mes S/'],['bono','Bonos del mes S/'],['hext','Horas extras S/'],['otros','Otros S/'],['desc','Descuentos del mes S/'],...CONC.filter(c=>conc(c[0])).map(c=>[c[0],c[1]+' S/'])];
+  const row=x=>`<tr data-t="${esc(x.w.id)}"><td><div class="who">${av(x.w.nombre)}<div><b>${esc(x.w.nombre)}</b><small>${esc([x.w.cargo,REG[regOf(x.w)],x.w.pension||'Sin pensión',x.w.asigFam?'Asig. fam.':''].filter(Boolean).join(' · '))}</small></div></div></td>${cols.map(c=>cell(x,c,dis)).join('')}<td class="n c" data-o="rem">${f2(x.c.rem)}</td>${conc('grati')?`<td class="n c" data-o="bonif">${f2(x.c.bonif)}</td>`:''}<td class="n c" data-o="pen">${f2(x.c.pen)}</td><td class="n c" data-o="r5">${f2(x.c.r5)}</td><td class="n neto" data-o="neto">${f2(x.c.neto)}</td><td class="n c" data-o="ess">${f2(x.c.ess)}</td></tr>`;
+  const fcols=[['dias','Días','d'],['extras','Días extras del mes S/'],['bono','Bonos del mes S/'],['otros','Otros S/'],['desc','Descuentos del mes S/']];
+  const frow=x=>`<tr data-t="${esc(x.w.id)}"><td><div class="who">${av(x.w.nombre)}<div><b>${esc(x.w.nombre)}</b><small>${esc([x.w.vinculo,x.w.local||x.w.cargo,'base '+S(x.w.sueldoF||x.w.sueldo)].filter(Boolean).join(' · '))}</small></div></div></td>${fcols.map(c=>cell(x,c,dis)).join('')}<td class="n c" data-o="bruto">${f2(x.c.bruto)}</td><td class="n c" data-o="ret">${f2(x.c.ret)}</td><td class="n neto" data-o="neto">${f2(x.c.neto)}</td></tr>`;
+  const micro=E().regimen==='micro'&&!E().essalud;
+  $('#plBody').innerHTML=`<div class="kpis">${kpi(S(T('neto')),'Neto en planilla','ok')+kpi(S(TF),'Fuera de planilla')+kpi(S(T('pen')+T('r5')),'Retenciones AFP/ONP y 5.ª')+kpi(S(T('ess')),micro?'EsSalud (micro: SIS aparte)':'EsSalud empleador')+(nav?kpi(S(T('especie')),'Beneficios en especie','a'):'')+kpi(S(T('neto')+TF+T('pen')+T('r5')+T('ess')),'Costo laboral del mes')}</div>
+  <div class="card" style="margin-bottom:16px;display:flex;gap:14px;flex-wrap:wrap;align-items:center"><div style="flex:1 1 260px"><b>Conceptos de este periodo</b><div class="msm">Activa solo lo que se entrega este mes. Al desactivarlo, deja de sumar aunque tenga montos.</div></div><div class="conc">${CONC.map(c=>`<button class="tg ${conc(c[0])?'on':''}" data-c="${c[0]}" ${dis}><span class="sw"></span>${c[1]}</button>`).join('')}</div><div class="acts"><span class="pill ${cerrada?'ok':'a'}">${cerrada?'Cerrada':'Borrador'}</span><button class="btn gh sm" id="pCerrar">${cerrada?'Reabrir':'Cerrar planilla'}</button><button class="btn gh sm" id="pSync" ${dis}>Agregar trabajadores nuevos</button></div></div>
+  <div class="sec"><h2>En planilla<span class="pill n">${csE.length}</span></h2><p>Escribe solo lo que cambia este mes; el resto se calcula. Lo que registres por tanda en Pagos (bonos, días extras y descuentos) se suma aquí solo.${nav?' Los montos en especie no suman al neto.':''}</p>
+  ${csE.length?`<p class="hint">Usa la barra de desplazamiento (arriba o abajo de la tabla) o Shift + rueda del mouse para ver todas las columnas.</p><div class="tbl scroll"><table class="pt"><thead><tr><th>Trabajador</th>${cols.map(c=>`<th class="n">${c[1]}</th>`).join('')}<th class="n">Remun. afecta</th>${conc('grati')?'<th class="n">Bonif. 9 %</th>':''}<th class="n">AFP / ONP</th><th class="n">Renta 5.ª</th><th class="n">Neto</th><th class="n">EsSalud</th></tr></thead><tbody>${csE.map(row).join('')}</tbody></table></div>`:'<div class="empty">Nadie en planilla este mes.</div>'}</div>
+  <div class="sec"><h2>Fuera de planilla<span class="pill n">${csF.length}</span></h2><p>No va al PLAME. A los recibos por honorarios de más de S/ 1,500 se les retiene el 8 %, salvo constancia de suspensión.</p>
+  ${csF.length?`<div class="tbl scroll"><table class="pt" style="min-width:820px"><thead><tr><th>Trabajador</th>${fcols.map(c=>`<th class="n">${c[1]}</th>`).join('')}<th class="n">Bruto</th><th class="n">Retención 4.ª</th><th class="n">Neto</th></tr></thead><tbody>${csF.map(frow).join('')}</tbody></table></div>`:'<div class="empty">Nadie fuera de planilla este mes.</div>'}</div>
+  ${nav||conc('grati')?`<details class="card info" ${nav?'open':''}><summary>Cómo se tratan estos conceptos</summary><div class="scroll"><table class="stack"><thead><tr><th>Concepto</th><th>¿Remunerativo?</th><th>EsSalud/ONP/AFP</th><th>Renta 5.ª</th><th>Para la empresa</th><th>PLAME</th></tr></thead><tbody>
+    <tr><td><b>Canasta navideña</b></td><td>No</td><td>No afecta</td><td>Sí</td><td>Deducible con constancia firmada; la entrega directa del bien puede generar IGV por retiro de bienes.</td><td>0903</td></tr>
+    <tr><td><b>Vale por pavo</b></td><td>No</td><td>No afecta</td><td>Sí</td><td>El vale no es un bien: su entrega no genera IGV. Guarda la relación firmada.</td><td>0903</td></tr>
+    <tr><td><b>Vale de consumo</b></td><td>No, si es por Navidad y para alimentos</td><td>No afecta en ese caso</td><td>Sí</td><td>Si es de libre uso o mensual, puede tratarse como remuneración.</td><td>0903 o 0113</td></tr>
+    <tr><td><b>Gratificación</b></td><td>Sí</td><td>No afecta (Ley 30334)</td><td>Sí</td><td>General: 1 sueldo + 9 %. Pequeña: medio sueldo + 9 %. Micro: no corresponde.</td><td>0406 y 0312</td></tr></tbody></table></div></details>`:''}`;
+  topBars($('#plBody'));
+}
+function cell(x,c,dis){const mens=x.w.periodicidad==='mensual';if(mens&&(c[0]==='q1'||c[0]==='d1'))return '<td class="n c" title="Pago mensual">—</td>';const lbl=mens&&c[0]==='d2'?'Descuento del mes':c[1];const ph=c[0]==='q1'?` placeholder="${f2(num(x.w.adelanto)||E().adelanto)}"`:'';return `<td class="n"><input class="${c[2]||''}" type="number" step="0.01" min="0" data-k="${c[0]}" value="${esc(x.f[c[0]]??'')}"${ph} ${dis} aria-label="${esc(lbl)}"></td>`}
+function topBars(root){for(const box of root.querySelectorAll('.tbl.scroll')){if(box.previousElementSibling&&box.previousElementSibling.classList.contains('topbar'))box.previousElementSibling.remove();if(box.scrollWidth<=box.clientWidth+2)continue;const t=document.createElement('div');t.className='topbar';const i=document.createElement('div');i.style.width=box.scrollWidth+'px';t.appendChild(i);box.before(t);let lock=0;t.addEventListener('scroll',()=>{if(lock)return;lock=1;box.scrollLeft=t.scrollLeft;lock=0});box.addEventListener('scroll',()=>{if(lock)return;lock=1;t.scrollLeft=box.scrollLeft;lock=0})}}
+function onPlanInput(e){
+  const i=e.target;if(!i.matches('input[data-k]'))return;const tr=i.closest('tr[data-t]');const id=tr.dataset.t;const f=plan.filas[id];if(!f)return;
+  f[i.dataset.k]=i.value===''?'':num(i.value);const w=workers.find(x=>x.id===id);const c=calc(w,f);
+  for(const o of tr.querySelectorAll('[data-o]'))o.textContent=f2(c[o.dataset.o]);guardarPlan();
+  if(i.dataset.k==='dias'&&freqOf(w)==='diario')toast('Las tandas diarias se ajustan a los días trabajados');
+}
+
+/* ---------- Pagos y control ---------- */
+function ring(p){const r=50,c=2*Math.PI*r;return `<svg class="ring" viewBox="0 0 120 120"><circle cx="60" cy="60" r="${r}" fill="none" stroke="var(--soft)" stroke-width="12"/><circle cx="60" cy="60" r="${r}" fill="none" stroke="var(--acc)" stroke-width="12" stroke-linecap="round" stroke-dasharray="${c}" stroke-dashoffset="${c*(1-p/100)}" transform="rotate(-90 60 60)" style="transition:stroke-dashoffset .7s"/><text x="60" y="66" text-anchor="middle" font-size="22" font-weight="800" fill="var(--ink)">${p}%</text></svg>`}
+function renderPagos(){
+  if(view!=='pagos')return;
+  if(plan._nuevo){$('#gBody').innerHTML=`<div class="empty">Primero crea la planilla de ${esc(perTxt(per))} en <strong>Planilla</strong>.</div>`;return}
+  const items=[];let Pt=0,Pg=0;const met={transferencia:[0,0],yape:[0,0],efectivo:[0,0]},loc={};let bolOk=0,bolN=0;
+  for(const {w,f} of filasDe()){const c=calc(w,f);if(c.en){bolN++;if(f.boleta)bolOk++}
+    for(const q of cuotas(w,f,c)){const p=(f.pago||{})[q.k]||{};const m=p.metodo||w.metodo||'transferencia';items.push({w,f,q,p,m});Pt+=q.monto;met[m]=met[m]||[0,0];met[m][0]+=q.monto;const l=w.local||'Sin local';loc[l]=loc[l]||[0,0];loc[l][0]+=q.monto;if(p.pagado){Pg+=q.monto;met[m][1]+=q.monto;loc[l][1]+=q.monto}}}
+  const pend=r2(Pt-Pg),pct=Pt?Math.round(Pg/Pt*100):0;
+  const brs=o=>Object.entries(o).sort().map(([k,v])=>`<div style="margin-bottom:10px"><div style="display:flex;justify-content:space-between;font-size:14px;margin-bottom:4px"><span><b>${esc(MET[k]||k)}</b></span><span class="n">${S(v[1])} <span class="msm" style="display:inline">de ${S(v[0])}</span></span></div><div class="bar"><i style="width:${v[0]?Math.round(v[1]/v[0]*100):0}%"></i></div></div>`).join('');
+  const qr=$('#gq')?.value||'',q=qr.trim().toLowerCase();
+  const tk=[];for(const x of items)if(!tk.some(t=>t[0]===x.q.k))tk.push([x.q.k,x.q.t.replace(/ \(.*\)$/,'').replace(/ · .*$/,'')]);
+  const ord=k=>({q:1,s:2,d:3,m:4})[k[0]]*100+parseInt(k.slice(1)||0);tk.sort((a,b)=>ord(a[0])-ord(b[0]));if(gT!=='todas'&&!tk.some(t=>t[0]===gT))gT='todas';
+  let v=items.filter(x=>(!q||x.w.nombre.toLowerCase().includes(q))&&(gT==='todas'||x.q.k===gT));
+  if(gF==='pend')v=v.filter(x=>!x.p.pagado);else if(gF==='efe')v=v.filter(x=>x.m==='efectivo');else if(gF==='sinv')v=v.filter(x=>x.p.pagado&&!x.p.voucher);
+  v.sort((a,b)=>a.w.nombre.localeCompare(b.w.nombre,'es')||ord(a.q.k)-ord(b.q.k));
+  const vt=r2(v.reduce((a,x)=>a+x.q.monto,0)),vp=r2(v.filter(x=>x.p.pagado).reduce((a,x)=>a+x.q.monto,0));
+  const focus=document.activeElement&&document.activeElement.id==='gq';const lock=plan.estado==='cerrada'?'disabled':'';
+  const ni=(x,fld,lbl,val,ph)=>`<input class="num" type="number" step="0.01" min="0" data-tf="${fld}" value="${val?f2(val):''}" placeholder="${ph||'0.00'}" aria-label="${lbl}" ${lock}>`;
+  $('#gBody').innerHTML=`<div class="ctl"><div class="card big">${ring(pct)}<div><span class="msm">Pagado</span><b>${S(Pg)}</b><span class="msm">de ${S(Pt)} planificado</span><div style="margin-top:8px"><span class="pill ${pend>0?'p':'ok'}">${pend>0?'Pendiente '+S(pend):'Todo pagado'}</span></div><div style="margin-top:6px"><span class="pill ${bolOk<bolN?'a':'ok'}">Boletas firmadas ${bolOk}/${bolN}</span></div>${(()=>{const pg=items.filter(x=>x.p.pagado),vv=pg.filter(x=>x.p.voucher).length;return `<div style="margin-top:6px"><span class="pill ${vv<pg.length?'a':'ok'}">Comprobantes ${vv} de ${pg.length} pagos</span></div>`})()}</div></div><div class="card"><h3>Por medio de pago</h3>${brs(met)}</div><div class="card"><h3>Por local</h3>${brs(loc)}</div></div>
+  <div class="tool"><label class="tsel">Tanda de pago<select id="gTanda"><option value="todas">Todas las tandas</option>${tk.map(t=>`<option value="${t[0]}" ${t[0]===gT?'selected':''}>${esc(t[1])}</option>`).join('')}</select></label><div class="tabs" id="gTabs"><button data-f="todos" class="${gF==='todos'?'on':''}">Todos</button><button data-f="pend" class="${gF==='pend'?'on':''}">Pendientes</button><button data-f="sinv" class="${gF==='sinv'?'on':''}">Sin comprobante</button><button data-f="efe" class="${gF==='efe'?'on':''}">Efectivo</button></div><div class="srch"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg><input type="search" id="gq" placeholder="Buscar trabajador" value="${esc(qr)}" aria-label="Buscar trabajador"></div></div>
+  ${gT!=='todas'?`<p class="msg" style="margin:-4px 0 12px">Esta tanda: <b>${S(vt)}</b> en ${v.length} pago(s) · pagado ${S(vp)} · pendiente ${S(r2(vt-vp))}</p>`:''}
+  ${v.length?`<div class="tbl scroll"><table class="stack pay hov"><thead><tr><th>Trabajador</th><th>Tanda</th><th class="n">A pagar</th><th>Estado del pago</th><th>Comprobante</th><th>Medio</th><th>Fecha</th><th>N.° operación</th><th class="n">Base</th><th class="n">Bonos</th><th class="n">Días extras</th><th class="n">Descuento</th><th>Motivo / nota</th><th>Documentos</th></tr></thead><tbody>${v.map(x=>`<tr data-t="${esc(x.w.id)}" data-q="${x.q.k}"><td><div class="who">${av(x.w.nombre)}<div><b>${esc(x.w.nombre)}</b><small>${x.w.situacion==='fuera'?'Fuera de planilla':'Planilla'} · ${FREQ[freqOf(x.w)]}${x.w.cuenta&&x.m==='transferencia'?' · Cta. '+esc(x.w.cuenta):''}${x.w.yape&&x.m==='yape'?' · Yape '+esc(x.w.yape):''}</small></div></div></td><td style="white-space:nowrap">${esc(x.q.t)}</td><td class="n"><b>${S(x.q.monto)}</b></td><td>${x.p.pagado?`<div class="st"><span class="pill ${x.p.voucher?'ok':'a'}">${x.p.voucher?'Verificado':'Pagado · sin comprobante'}</span><button class="lnk" data-a="unpay">Deshacer</button></div>`:`<button class="btn sm" data-a="pay">Marcar pagado</button>`}</td><td style="white-space:nowrap">${x.p.voucher?`${verLink(x.p.voucher.id)} <small class="msm" style="display:inline">${esc(x.p.voucher.nombre)}</small> ${assets?'<label class="up">Cambiar<input type="file" accept="image/*,application/pdf" data-a="vou"></label>':''}`:(assets?`<label class="up${x.p.pagado?' warn':''}">${x.m==='efectivo'?'Subir conformidad firmada':'Subir voucher'}<input type="file" accept="image/*,application/pdf" data-a="vou"></label>`:'<span class="msm" style="display:inline">—</span>')}</td><td><select data-p="metodo" aria-label="Medio">${Object.entries(MET).map(([k,t])=>`<option value="${k}" ${k===x.m?'selected':''}>${t}</option>`).join('')}</select></td><td><input type="date" data-p="fecha" value="${esc(x.p.fecha||'')}" aria-label="Fecha"></td><td><input class="op" data-p="op" value="${esc(x.p.op||'')}" placeholder="${x.m==='efectivo'?'—':'Operación'}" aria-label="Operación"></td><td class="n">${x.q.last?`<span title="La última tanda completa el neto del mes, con retenciones y conceptos mensuales">${S(x.q.base)}</span>`:ni(x,'base','Base de la tanda',x.q.base)}</td><td class="n">${ni(x,'bono','Bonos',x.q.bono)}</td><td class="n">${ni(x,'extras','Días extras',x.q.extras)}</td><td class="n">${ni(x,'desc','Descuento',x.q.desc)}</td><td><input class="mot" data-tf="mot" value="${esc(x.q.mot)}" placeholder="Tardanza, faltante…" aria-label="Motivo o nota" ${lock}></td><td style="white-space:nowrap">${x.m==='efectivo'?'<button class="btn gh sm" data-a="conf">Generar conformidad</button> ':''}${x.w.situacion!=='fuera'&&x.q.last?`<label class="paid"><input type="checkbox" data-a="bol" ${x.f.boleta?'checked':''}> Boleta firmada</label>`:''}</td></tr>`).join('')}</tbody></table></div>`:'<div class="empty">Sin pagos con este filtro.</div>'}
+  <p class="msg" style="margin-top:10px">La base de cada tanda sale sola: en quincenal, la 1.ª quincena es el monto configurado; en semanal y diario, el neto del mes se reparte en partes iguales. Puedes cambiarla. La última tanda siempre cuadra el neto del mes.</p>`;
+  if(focus){const g=$('#gq');g.focus();g.setSelectionRange(g.value.length,g.value.length)}
+  topBars($('#gBody'));
+}
+const verLink=id=>`<a href="#" data-blob="${esc(id)}">Ver</a>`;
+function pagoDe(tr){const f=plan.filas[tr.dataset.t];const q=tr.dataset.q;f.pago=f.pago||{};const p=f.pago[q]=f.pago[q]||{};if(!p.metodo){const w=workers.find(x=>x.id===tr.dataset.t);p.metodo=w.metodo||'transferencia'}return p}
+function marcarPago(tr,v){const p=pagoDe(tr);p.pagado=v;if(v&&!p.fecha)p.fecha=ymd(hoy());guardarPlan();renderPagos();if(v&&!p.voucher)toast('Marcado como pagado. Sube el voucher o la conformidad firmada para dejarlo verificado.');else if(v)toast('Pago verificado')}
+async function subirVoucher(inp){const tr=inp.closest('tr[data-t]');const file=inp.files[0];if(!file||!assets)return;if(file.size>20*1024*1024){toast('El archivo pesa más de 20 MB',1);return}toast('Subiendo comprobante…');try{const r=await assets.upload(file);const p=pagoDe(tr);p.voucher={id:r.id,nombre:file.name,fecha:ymd(hoy())};if(!p.pagado){p.pagado=true;p.fecha=p.fecha||ymd(hoy())}guardarPlan();renderPagos();toast('Comprobante guardado: pago verificado')}catch(err){toast('No se pudo subir el comprobante: '+(err&&err.message||'error'),1)}}
+function onPago(e){
+  const t=e.target,tr=t.closest('tr[data-t]');if(!tr)return;const f=plan.filas[tr.dataset.t];if(!f)return;
+  if(t.dataset.a==='vou'){subirVoucher(t);return}
+  if(t.dataset.a==='bol'){f.boleta=t.checked;guardarPlan();renderPagos();return}
+  const tf=t.dataset.tf;if(tf){const k=tr.dataset.q;f.t=f.t||{};f.t[k]={...tget(f,k),[tf]:tf==='mot'?t.value.trim():(t.value===''?'':num(t.value))};guardarPlan();renderPagos();return}
+  const k=t.dataset.p;if(!k)return;const q=tr.dataset.q;f.pago=f.pago||{};f.pago[q]=f.pago[q]||{};const p=f.pago[q];
+  if(k==='pagado'){p.pagado=t.checked;if(t.checked&&!p.fecha)p.fecha=ymd(hoy())}else p[k]=t.value;
+  if(!p.metodo){const w=workers.find(x=>x.id===tr.dataset.t);p.metodo=w.metodo||'transferencia'}
+  guardarPlan();if(k==='pagado'||k==='metodo')renderPagos();
+}
+
+/* ---------- Word y zip ---------- */
+const X=s=>String(s??'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+function wP(text,o={}){return `<w:p><w:pPr>${o.center?'<w:jc w:val="center"/>':'<w:jc w:val="both"/>'}<w:spacing w:after="${o.after??120}"/></w:pPr>${String(text).split('\t').map((t,i)=>(i?'<w:r><w:tab/></w:r>':'')+`<w:r><w:rPr>${o.bold?'<w:b/>':''}<w:sz w:val="${o.size||22}"/></w:rPr><w:t xml:space="preserve">${X(t)}</w:t></w:r>`).join('')}</w:p>`}
+function wT(rows,widths){const tw=widths||rows[0].map(()=>Math.floor(9000/rows[0].length));return `<w:tbl><w:tblPr><w:tblW w:w="9000" w:type="dxa"/><w:tblBorders>${['top','left','bottom','right','insideH','insideV'].map(b=>`<w:${b} w:val="single" w:sz="4" w:color="999999"/>`).join('')}</w:tblBorders></w:tblPr><w:tblGrid>${tw.map(x=>`<w:gridCol w:w="${x}"/>`).join('')}</w:tblGrid>${rows.map((r,ri)=>`<w:tr>${r.map((c,ci)=>`<w:tc><w:tcPr><w:tcW w:w="${tw[ci]}" w:type="dxa"/></w:tcPr><w:p><w:pPr><w:spacing w:after="0"/>${/^[\d.,\- ]+$/.test(String(c))&&ci>0?'<w:jc w:val="right"/>':''}</w:pPr><w:r><w:rPr>${ri===0?'<w:b/>':''}<w:sz w:val="18"/></w:rPr><w:t xml:space="preserve">${X(c)}</w:t></w:r></w:p></w:tc>`).join('')}</w:tr>`).join('')}</w:tbl>`}
+async function docx(body){
+  const z=new JSZip();
+  z.file('[Content_Types].xml','<?xml version="1.0" encoding="UTF-8" standalone="yes"?><Types xmlns="http://schemas.openxmlformats.org/package/2006/content-types"><Default Extension="rels" ContentType="application/vnd.openxmlformats-package.relationships+xml"/><Default Extension="xml" ContentType="application/xml"/><Override PartName="/word/document.xml" ContentType="application/vnd.openxmlformats-officedocument.wordprocessingml.document.main+xml"/></Types>');
+  z.file('_rels/.rels','<?xml version="1.0" encoding="UTF-8" standalone="yes"?><Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships"><Relationship Id="rId1" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/officeDocument" Target="word/document.xml"/></Relationships>');
+  z.file('word/document.xml',`<?xml version="1.0" encoding="UTF-8" standalone="yes"?><w:document xmlns:w="http://schemas.openxmlformats.org/wordprocessingml/2006/main"><w:body>${body}<w:sectPr><w:pgSz w:w="11906" w:h="16838"/><w:pgMar w:top="1300" w:right="1300" w:bottom="1300" w:left="1300" w:header="600" w:footer="600" w:gutter="0"/></w:sectPr></w:body></w:document>`);
+  return z.generateAsync({type:'blob'});
+}
+const tplBody=text=>text.split('\n').map(l=>/^#\s/.test(l)?wP(l.slice(2),{center:true,bold:true,size:26,after:200}):/^\*\*\s/.test(l)?wP(l.slice(3),{bold:true}):!l.trim()?wP('',{after:60}):wP(l)).join('');
+const zipOk=()=>{if(typeof JSZip==='undefined'){toast('No se pudo cargar el generador de archivos. Revisa tu conexión.',1);return false}return true};
+async function save(filename,data){
+  if(!dl){toast('Las descargas no están disponibles en esta vista. Abre el sistema en claude.ai.',1);return false}
+  try{await dl.save({filename,data});toast('Descargado: '+filename);return true}catch(err){if(err&&err.code!=='declined')toast('No se pudo descargar ('+(err.code||'error')+')',1);return false}
+}
+function letras(n){
+  const U=['','uno','dos','tres','cuatro','cinco','seis','siete','ocho','nueve','diez','once','doce','trece','catorce','quince','dieciséis','diecisiete','dieciocho','diecinueve','veinte','veintiuno','veintidós','veintitrés','veinticuatro','veinticinco','veintiséis','veintisiete','veintiocho','veintinueve'];
+  const D=['','','','treinta','cuarenta','cincuenta','sesenta','setenta','ochenta','noventa'];
+  const C=['','ciento','doscientos','trescientos','cuatrocientos','quinientos','seiscientos','setecientos','ochocientos','novecientos'];
+  const c3=x=>{if(x===0)return'';if(x===100)return'cien';const c=Math.floor(x/100),r=x%100;let s=C[c];if(r)s+=(s?' ':'')+(r<30?U[r]:D[Math.floor(r/10)]+(r%10?' y '+U[r%10]:''));return s};
+  const ent=Math.floor(n),cen=Math.round((n-ent)*100);let s='';const mill=Math.floor(ent/1e6),mil=Math.floor(ent%1e6/1000),res=ent%1000;
+  if(mill)s+=(mill===1?'un millón':c3(mill).replace(/uno$/,'un')+' millones')+' ';
+  if(mil)s+=(mil===1?'mil':c3(mil).replace(/uno$/,'un')+' mil')+' ';
+  s=(s+c3(res)).trim()||'cero';
+  return (s+' con '+String(cen).padStart(2,'0')+'/100 soles').replace(/^./,c=>c.toUpperCase());
+}
+function vars(w,extra={}){
+  const e=E(),reg=regOf(w);
+  return {empresa:e.nombre,ruc:e.ruc,direccion_empresa:e.direccion,actividad:e.actividad||'su giro comercial',representante:e.representante,dni_representante:e.dniRep,ciudad:e.ciudad,
+    trabajador:w.nombre,dni:w.dni,domicilio:w.domicilio,cargo:w.cargo,local:w.local,grado:w.grado,sueldo:f2(num(w.sueldo||w.sueldoF)),sueldo_letras:letras(num(w.sueldo||w.sueldoF)),
+    fecha_inicio:fd(w.inicio||w.ingreso),fecha_fin:fd(w.fin),modalidad:w.modalidad,causa_objetiva:w.causa,periodicidad:({mensual:'mensual',quincenal:'quincenal',semanal:'semanal',diario:'diaria'})[freqOf(w)],
+    regimen:REG[reg],beneficios:reg==='micro'?'vacaciones de quince (15) días por año de servicio, sin derecho a gratificaciones ni compensación por tiempo de servicios, conforme al régimen laboral especial de la microempresa':reg==='pequena'?'vacaciones de quince (15) días por año, gratificaciones de medio sueldo en julio y diciembre y compensación por tiempo de servicios de quince (15) remuneraciones diarias por año, conforme al régimen laboral especial de la pequeña empresa':'vacaciones de treinta (30) días por año, gratificaciones en julio y diciembre y compensación por tiempo de servicios, conforme al régimen laboral general',
+    pension:w.pension||'',fecha_cese:fd(w.ceseFecha),motivo_cese:w.ceseMotivo,fecha_hoy:fd(ymd(hoy())),...extra};
+}
+const fill=(t,v)=>t.replace(/\{\{(\w+)\}\}/g,(m,k)=>v[k]!=null&&v[k]!==''?v[k]:'______________');
+
+/* ---------- Plantillas ---------- */
+const FIRMAS=`
+_____________________________	_____________________________
+EL EMPLEADOR	EL TRABAJADOR
+{{representante}}	{{trabajador}}
+DNI N.° {{dni_representante}}	DNI N.° {{dni}}`;
+const TPL={
+contrato_indefinido:{t:'Contrato a plazo indeterminado',x:`# CONTRATO DE TRABAJO A PLAZO INDETERMINADO
+Conste por el presente documento el contrato de trabajo a plazo indeterminado que celebran, de una parte, {{empresa}}, con RUC N.° {{ruc}}, con domicilio en {{direccion_empresa}}, debidamente representada por {{representante}}, identificado(a) con DNI N.° {{dni_representante}}, a quien en adelante se denominará EL EMPLEADOR; y, de la otra parte, {{trabajador}}, identificado(a) con DNI N.° {{dni}}, con domicilio en {{domicilio}}, a quien en adelante se denominará EL TRABAJADOR, en los términos y condiciones siguientes:
+** PRIMERA: ANTECEDENTES
+EL EMPLEADOR es una empresa dedicada a {{actividad}}, que requiere contar con personal para el adecuado desarrollo de sus operaciones.
+** SEGUNDA: OBJETO
+EL EMPLEADOR contrata los servicios de EL TRABAJADOR para que desempeñe el cargo de {{cargo}} en el establecimiento {{local}}, o en cualquier otro local de la empresa según las necesidades del servicio, cumpliendo las funciones detalladas en el compromiso de funciones que forma parte del presente contrato.
+** TERCERA: PLAZO Y PERÍODO DE PRUEBA
+El presente contrato es a plazo indeterminado y rige desde el {{fecha_inicio}}. Las partes acuerdan un período de prueba de tres (3) meses, conforme al artículo 10 del TUO del Decreto Legislativo N.° 728.
+** CUARTA: JORNADA Y HORARIO
+EL TRABAJADOR cumplirá una jornada máxima de ocho (8) horas diarias o cuarenta y ocho (48) horas semanales, en horarios rotativos que EL EMPLEADOR establecerá según las necesidades de atención de sus locales, con un tiempo de refrigerio no menor de cuarenta y cinco (45) minutos.
+** QUINTA: REMUNERACIÓN
+EL TRABAJADOR percibirá una remuneración mensual de S/ {{sueldo}} ({{sueldo_letras}}), pagadera en forma {{periodicidad}}, sujeta a los descuentos y retenciones de ley. Adicionalmente podrá percibir una bonificación por ventas conforme a la política de remuneraciones de la empresa.
+** SEXTA: RÉGIMEN LABORAL
+EL TRABAJADOR se encuentra comprendido en el {{regimen}}, por lo que le corresponden {{beneficios}}. EL TRABAJADOR se encuentra afiliado al sistema de pensiones {{pension}}.
+** SÉPTIMA: OBLIGACIONES DE EL TRABAJADOR
+EL TRABAJADOR se obliga a cumplir con diligencia las funciones encomendadas; respetar el reglamento interno, las políticas de precios y los procedimientos de caja de la empresa; registrar todas las ventas al precio del sistema; cumplir las normas sanitarias y de buenas prácticas de dispensación; y guardar reserva sobre la información de la empresa y de sus clientes.
+** OCTAVA: OBLIGACIONES DE EL EMPLEADOR
+EL EMPLEADOR se obliga a pagar puntualmente la remuneración pactada, registrar a EL TRABAJADOR en la planilla electrónica, entregarle sus boletas de pago y brindarle condiciones de seguridad y salud en el trabajo.
+** NOVENA: DATOS PERSONALES
+EL TRABAJADOR autoriza el tratamiento de sus datos personales para fines de la relación laboral, conforme a la Ley N.° 29733.
+** DÉCIMA: EXTINCIÓN
+El presente contrato podrá extinguirse por las causas previstas en la legislación laboral vigente.
+En señal de conformidad, las partes firman el presente contrato en dos ejemplares, en {{ciudad}}, el {{fecha_hoy}}.
+${FIRMAS}`},
+contrato_modalidad:{t:'Contrato sujeto a modalidad',x:`# CONTRATO DE TRABAJO SUJETO A MODALIDAD
+# ({{modalidad}})
+Conste por el presente documento el contrato de trabajo sujeto a modalidad que celebran, de una parte, {{empresa}}, con RUC N.° {{ruc}}, con domicilio en {{direccion_empresa}}, debidamente representada por {{representante}}, identificado(a) con DNI N.° {{dni_representante}}, a quien en adelante se denominará EL EMPLEADOR; y, de la otra parte, {{trabajador}}, identificado(a) con DNI N.° {{dni}}, con domicilio en {{domicilio}}, a quien en adelante se denominará EL TRABAJADOR, en los términos siguientes:
+** PRIMERA: CAUSA OBJETIVA
+EL EMPLEADOR es una empresa dedicada a {{actividad}}. La contratación obedece a la siguiente causa objetiva: {{causa_objetiva}}. Por ello, al amparo del TUO del Decreto Legislativo N.° 728, las partes celebran un contrato bajo la modalidad de {{modalidad}}.
+** SEGUNDA: OBJETO
+EL TRABAJADOR desempeñará el cargo de {{cargo}} en el establecimiento {{local}}, cumpliendo las funciones detalladas en el compromiso de funciones que forma parte del presente contrato.
+** TERCERA: PLAZO
+El presente contrato rige desde el {{fecha_inicio}} hasta el {{fecha_fin}}, fecha en que concluirá sin necesidad de aviso previo, salvo renovación por escrito. Se pacta un período de prueba de tres (3) meses.
+** CUARTA: JORNADA Y HORARIO
+EL TRABAJADOR cumplirá una jornada máxima de ocho (8) horas diarias o cuarenta y ocho (48) horas semanales, en horarios rotativos según las necesidades de atención, con un refrigerio no menor de cuarenta y cinco (45) minutos.
+** QUINTA: REMUNERACIÓN
+EL TRABAJADOR percibirá una remuneración mensual de S/ {{sueldo}} ({{sueldo_letras}}), pagadera en forma {{periodicidad}}, sujeta a los descuentos de ley, más la bonificación por ventas que establezca la política de la empresa.
+** SEXTA: RÉGIMEN LABORAL
+EL TRABAJADOR se encuentra comprendido en el {{regimen}}, por lo que le corresponden {{beneficios}}.
+** SÉPTIMA: OBLIGACIONES
+EL TRABAJADOR se obliga a cumplir el reglamento interno, las políticas de precios y caja, registrar las ventas al precio del sistema y guardar reserva sobre la información de la empresa. EL EMPLEADOR se obliga a pagar la remuneración, registrar a EL TRABAJADOR en la planilla electrónica y entregarle sus boletas de pago.
+** OCTAVA: REGISTRO
+EL EMPLEADOR presentará el presente contrato a la Autoridad Administrativa de Trabajo dentro de los quince (15) días naturales de su celebración.
+En señal de conformidad, las partes firman en dos ejemplares, en {{ciudad}}, el {{fecha_hoy}}.
+${FIRMAS}`},
+funciones:{t:'Compromiso de funciones',x:`# COMPROMISO DE FUNCIONES LABORALES
+Yo, {{trabajador}}, identificado(a) con DNI N.° {{dni}}, en mi calidad de {{cargo}} del establecimiento {{local}} de {{empresa}}, me comprometo a cumplir las siguientes funciones:
+1. Atender a los clientes con cortesía y orientarlos sobre los productos, respetando las normas de dispensación.
+2. Registrar todas las ventas en el sistema, al precio establecido, y entregar el comprobante de pago correspondiente.
+3. Manejar la caja de ventas, cuadrarla al cierre de cada turno y reportar cualquier diferencia de inmediato.
+4. Mantener el orden, la limpieza y el control de fechas de vencimiento de los productos.
+5. Hacer firmar la declaración jurada de no alergia antes de aplicar inyectables y entregarla al encargado.
+6. Cumplir los horarios asignados y el reglamento interno de la empresa.
+Declaro conocer que el incumplimiento de estas funciones puede dar lugar a las medidas disciplinarias previstas en el reglamento interno.
+{{ciudad}}, {{fecha_hoy}}.
+
+_____________________________
+{{trabajador}}
+DNI N.° {{dni}}`},
+dj_antecedentes:{t:'Declaración jurada de antecedentes',x:`# DECLARACIÓN JURADA DE NO TENER ANTECEDENTES
+(Ley N.° 29607)
+Yo, {{trabajador}}, identificado(a) con DNI N.° {{dni}}, con domicilio en {{domicilio}}, en mi calidad de postulante al puesto de {{cargo}} en {{empresa}}, declaro bajo juramento que no registro antecedentes penales, policiales ni judiciales.
+Asimismo, autorizo a {{empresa}} a verificar esta información ante las entidades competentes o a solicitarme el Certificado Único Laboral en caso de ser seleccionado(a).
+Formulo la presente declaración conociendo que, si fuera falsa, quedaré sujeto(a) a las responsabilidades que establece la ley.
+{{ciudad}}, {{fecha_hoy}}.
+
+_____________________________
+{{trabajador}}
+DNI N.° {{dni}}
+
+Huella digital: ________`},
+conformidad:{t:'Conformidad de pago en efectivo',x:`# CONSTANCIA DE PAGO EN EFECTIVO Y CONFORMIDAD
+Yo, {{trabajador}}, identificado(a) con DNI N.° {{dni}}, declaro haber recibido de {{empresa}}, con RUC N.° {{ruc}}, la suma de S/ {{monto}} ({{monto_letras}}) en efectivo, por concepto de {{concepto}} correspondiente al período {{periodo}}.
+Declaro mi conformidad con el monto recibido y que no tengo nada que reclamar por este pago.
+{{ciudad}}, {{fecha_pago}}.
+
+_____________________________	_____________________________
+{{trabajador}}	Entregado por
+DNI N.° {{dni}}	{{empresa}}
+
+Huella digital: ________`}};
+const PH=['empresa','ruc','direccion_empresa','actividad','representante','dni_representante','ciudad','trabajador','dni','domicilio','cargo','local','grado','sueldo','sueldo_letras','fecha_inicio','fecha_fin','modalidad','causa_objetiva','periodicidad','regimen','beneficios','pension','fecha_cese','motivo_cese','fecha_hoy','monto','monto_letras','concepto','periodo','fecha_pago'];
+const tplText=k=>(tpls[eid]&&tpls[eid][k])||TPL[k].x;
+function renderDocsV(){
+  if(view!=='docs')return;
+  $('#tList').innerHTML=Object.entries(TPL).map(([k,v])=>`<button data-k="${k}" class="${k===tplSel?'on':''}">${esc(v.t)}${tpls[eid]&&tpls[eid][k]?'<small class="msm">Personalizada</small>':''}</button>`).join('');
+  if(document.activeElement!==$('#tText'))$('#tText').value=tplText(tplSel);
+  const L=workers.filter(w=>mine(w)&&w.estado!=='cesado').sort((a,b)=>a.nombre.localeCompare(b.nombre,'es'));const cur=$('#tWorker').value;
+  $('#tWorker').innerHTML='<option value="">Elegir persona…</option>'+L.map(w=>`<option value="${esc(w.id)}" ${w.id===cur?'selected':''}>${esc(w.nombre)}${w.estado==='postulante'?' (postulante)':''}</option>`).join('');
+  $('#tPh').innerHTML=PH.map(p=>`<code data-p="${p}">{{${p}}}</code>`).join('');
+  $('#tMsg').textContent=tplSel==='conformidad'?'Las conformidades salen mejor desde Pagos y control, con el monto y la fecha del pago.':'';
+}
+async function genDoc(){
+  const w=workers.find(x=>x.id===$('#tWorker').value);if(!w){toast('Elige una persona.',1);return}if(!zipOk())return;
+  const ww={...w,cargo:w.cargo||w.puesto};
+  await save(`${TPL[tplSel].t} - ${w.nombre}.docx`,await docx(tplBody(fill($('#tText').value,vars(ww,{monto:'',monto_letras:'',concepto:'',periodo:'',fecha_pago:fd(ymd(hoy()))})))));
+}
+async function genConf(id,qk){
+  const w=workers.find(x=>x.id===id),f=plan.filas[id];if(!w||!f||!zipOk())return;const c=calc(w,f),q=cuotas(w,f,c).find(x=>x.k===qk),p=(f.pago||{})[qk]||{};
+  const v=vars(w,{monto:f2(q.monto),monto_letras:letras(q.monto),concepto:'remuneración – '+q.t.toLowerCase()+((q.bono||q.extras)?`, que incluye S/ ${f2(q.bono+q.extras)} de bonos y días extras`:'')+(q.desc?`, con un descuento de S/ ${f2(q.desc)}${q.mot?' por '+q.mot:''}`:''),periodo:perTxt(plan.periodo),fecha_pago:fd(p.fecha||ymd(hoy()))});
+  await save(`Conformidad ${plan.periodo} ${q.t.replace(/\W+/g,'')} - ${w.nombre}.docx`,await docx(tplBody(fill(tplText('conformidad'),v))));
+}
+
+/* ---------- Exportaciones ---------- */
+function lineasPlame(w,f,c){
+  const e=E(),L=[],d=w.dni,add=(cod,m)=>{if(m>0)L.push(`01|${d}|${cod}|${f2(m)}|${f2(m)}|`)};
+  add('0121',c.basico);add('0201',c.asig);add('0107',c.extrasT);add(e.codBono,c.bonoT);add('0105',num(f.hext));add('0306',num(f.otros));
+  add('0406',c.grati);add('0312',c.bonif);add('0903',val(f,'canasta')+val(f,'pavo')+(e.codVale==='0903'?val(f,'vale'):0));if(e.codVale==='0113')add('0113',val(f,'vale'));
+  add('0706',c.desc);add('0605',c.r5);
+  if(w.pension==='ONP')add('0607',c.pen);else if(c.afp){add('0608',c.afp.ap);add('0606',c.afp.pr);add('0601',c.afp.co)}
+  add('0804',c.ess);return L;
+}
+async function exportPlame(){
+  if(!plan||plan._nuevo){toast('Primero crea la planilla del mes.',1);return}const e=E();
+  if(!/^\d{11}$/.test(e.ruc||'')){toast('Registra el RUC en Empresa y ajustes: los archivos del PLAME lo necesitan.',1);return}if(!zipOk())return;
+  const rem=[],jor=[],falta=[];
+  for(const {w,f} of filasDe()){if(w.situacion==='fuera')continue;if(!/^\d{8}$/.test(w.dni||'')){falta.push(w.nombre);continue}const c=calc(w,f);rem.push(...lineasPlame(w,f,c));jor.push(`01|${w.dni}|${Math.round(c.dias*8)}|0|0|0|`)}
+  if(falta.length){toast('Faltan DNI válidos de: '+falta.join(', '),1);return}
+  const base='0601'+plan.periodo.replace('-','')+e.ruc;const z=new JSZip();
+  z.file(base+'.rem',rem.join('\r\n')+'\r\n');z.file(base+'.jor',jor.join('\r\n')+'\r\n');
+  z.file('LEEME.txt',`Archivos para importar en el PDT PLAME (Formulario 0601), periodo ${plan.periodo}.\r\n\r\n${base}.rem: ingresos, descuentos y aportes por trabajador (Estructura 18).\r\n${base}.jor: horas ordinarias (Estructura 14).\r\n\r\nAbre el PDT PLAME, crea la declaración del periodo, sincroniza los trabajadores del T-Registro y usa 'Importar' en cada pestaña.\r\nAntes de enviar, revisa que los aportes coincidan con lo que calcula el PDT. Los trabajadores fuera de planilla no se incluyen.\r\n`);
+  await save(`PLAME ${plan.periodo} ${e.nombre}.zip`,await z.generateAsync({type:'blob'}));
+}
+const csvQ=v=>'"'+String(v??'').replace(/"/g,'""')+'"';
+async function exportCsv(){
+  if(!plan||plan._nuevo){toast('Primero crea la planilla del mes.',1);return}
+  const H=['Trabajador','DNI','Situación','Local','Días','Básico/Base','Asig. familiar','Días extras','Bonif. ventas','Horas extras','Otros','Gratificación','Bonif. 9%','Especie','AFP/ONP','Renta 5ta','Retención 4ta','Descuentos','Neto','EsSalud','Medio de pago','Pagado'];
+  const R=filasDe().map(({w,f})=>{const c=calc(w,f);const pg=cuotas(w,f,c).every(x=>(f.pago||{})[x.k]?.pagado);return[w.nombre,w.dni,w.situacion==='fuera'?'Fuera de planilla':'Planilla',w.local,c.dias,c.en?c.basico:c.base,c.asig,c.extrasT,c.bonoT,num(f.hext),num(f.otros),c.grati,c.bonif,c.especie,c.pen,c.r5,c.ret||0,c.desc,c.neto,c.ess,MET[w.metodo]||'',pg?'Sí':'No']});
+  await save(`Planilla ${plan.periodo} ${E().nombre}.csv`,'﻿'+[H,...R].map(r=>r.map(csvQ).join(';')).join('\r\n'));
+}
+async function exportBD(){
+  const H=['Nombre','DNI','Estado','Situación','Cargo','Local','Grado académico','Carrera','Ingreso','Régimen','Sueldo','Pensión','Celular','Correo','Domicilio','Fecha cese','Motivo cese','Docs pendientes'];
+  const R=workers.filter(mine).map(w=>[w.nombre,w.dni,w.estado||'activo',w.estado==='postulante'?'Postulante':w.situacion==='fuera'?'Fuera de planilla':w.situacion==='modalidad'?'Sujeto a modalidad':'Indefinido',w.cargo||w.puesto,w.local||w.localPost,w.grado,w.carrera,w.ingreso,REG[regOf(w)],w.sueldo||w.sueldoF,w.pension,w.telefono,w.correo,w.domicilio,w.ceseFecha,w.ceseMotivo,activo(w)?faltan(w).map(k=>DOCS[k]).join(', '):'']);
+  await save(`Base de personal ${E().nombre}.csv`,'﻿'+[H,...R].map(r=>r.map(csvQ).join(';')).join('\r\n'));
+}
+async function exportBoletas(){
+  if(!plan||plan._nuevo){toast('Primero crea la planilla del mes.',1);return}if(!zipOk())return;
+  const e=E(),z=new JSZip();let n=0;
+  for(const {w,f} of filasDe()){if(w.situacion==='fuera')continue;const c=calc(w,f);n++;
+    const ing=[['Remuneración básica',c.basico],['Asignación familiar',c.asig],['Días extras / feriados',c.extrasT],['Bonos y bonificación por ventas',c.bonoT],['Horas extras',num(f.hext)],['Otros',num(f.otros)],['Gratificación',c.grati],['Bonificación extraordinaria 9 %',c.bonif]].filter(x=>x[1]>0);
+    const esp=[['Canasta navideña',val(f,'canasta')],['Vale por pavo',val(f,'pavo')],['Vale de consumo',val(f,'vale')]].filter(x=>x[1]>0);
+    const des=[...(w.pension==='ONP'?[['ONP',c.pen]]:c.afp?[['AFP aporte',c.afp.ap],['AFP prima de seguro',c.afp.pr],['AFP comisión',c.afp.co]]:[]),['Renta de 5.ª',c.r5],...(num(f.desc)?[['Descuentos del mes',num(f.desc)]]:[]),...cuotas(w,f,c).filter(q=>q.desc>0).map(q=>['Descuento '+q.t.replace(/ \(.*\)$/,'')+(q.mot?' ('+q.mot+')':''),q.desc])].filter(x=>x[1]>0);
+    const left=[...ing,...esp.map(x=>[x[0]+' (especie)',x[1]])];const nR=Math.max(left.length,des.length);const rows=[['Ingresos','S/','Descuentos','S/']];
+    for(let i=0;i<nR;i++)rows.push([left[i]?.[0]||'',left[i]?f2(left[i][1]):'',des[i]?.[0]||'',des[i]?f2(des[i][1]):'']);
+    rows.push(['Total ingresos en dinero',f2(c.ingDin),'Total descuentos',f2(c.pen+c.r5+c.desc)]);
+    const body=wP('BOLETA DE PAGO DE REMUNERACIONES',{center:true,bold:true,size:26})+wP(`${e.nombre} · RUC ${e.ruc||'—'} · ${e.direccion||''}`,{center:true,size:18})+wP(`Periodo: ${perTxt(plan.periodo)}`,{center:true,bold:true})+
+      wT([['Trabajador','DNI','Cargo','Fecha de ingreso'],[w.nombre,w.dni||'',w.cargo||'',fds(w.ingreso||w.inicio)],['Régimen laboral','Sistema de pensiones','CUSPP','Días laborados'],[REG[regOf(w)],w.pension||'',w.cuspp||'',String(c.dias)]],[3000,2000,2200,1800])+wP('')+
+      wT(rows,[3300,1200,3300,1200])+wP('')+wP(`NETO A PAGAR: S/ ${f2(c.neto)} (${letras(c.neto)})`,{bold:true})+wP(`Aporte del empleador · EsSalud: S/ ${f2(c.ess)}${regOf(w)==='micro'&&!e.essalud?' (microempresa con SIS)':''}`,{size:18})+wP('')+wP('')+
+      wP('_____________________________\t\t_____________________________')+wP('EL EMPLEADOR\t\t\tEL TRABAJADOR');
+    z.file(`Boleta ${plan.periodo} - ${w.nombre}.docx`,await docx(body))}
+  if(!n){toast('No hay trabajadores en planilla este mes.',1);return}
+  await save(`Boletas ${plan.periodo} ${e.nombre}.zip`,await z.generateAsync({type:'blob'}));
+}
+
+/* ---------- Empresa ---------- */
+function renderEmp(){
+  const EL=esProv()?emps:emps.filter(e=>e.id===eid);
+  $('#empSel').innerHTML=EL.map(e=>`<option value="${esc(e.id)}" ${e.id===eid?'selected':''}>${esc(e.nombre)}</option>`).join('')||'<option>Sin empresas</option>';
+  $('#cL').textContent=Object.values(perfs).filter(p=>p.estado==='pendiente').length||'';
+  $('#empReg').textContent=emps.length?REG[E().regimen]:'Registra una empresa';
+  $('#cP').textContent=W().filter(activo).length||'';$('#cS').textContent=P().filter(w=>(w.proceso||'eval')==='eval').length||'';
+  const loc=new Set([...(E().locales||[]),...W().map(w=>w.local).filter(Boolean)]);$('#locales').innerHTML=[...loc].map(l=>`<option value="${esc(l)}">`).join('');
+}
+function renderCfg(){
+  if(view!=='config')return;const e=E(),F=$('#cfgF');
+  if(F.dataset.loaded!==eid){if(emps.some(x=>x.id===eid))F.dataset.loaded=eid;
+  for(const k of ['nombre','ruc','ciudad','direccion','actividad','representante','dniRep','regimen','frecuencia','rmv','uit','adelanto','rma','prima','onp','codVale','codBono'])F[k].value=e[k]??'';
+  F.essalud.checked=!!e.essalud;for(const a of ['Habitat','Integra','Prima','Profuturo'])F['c_'+a].value=e.com[a];}
+  const ch=(k)=>lista(k).map(v=>`<span class="chip">${esc(v)}<button type="button" data-rm="${k}" data-v="${esc(v)}" aria-label="Quitar ${esc(v)}">×</button></span>`).join('')||'<span class="msg">Sin registros todavía.</span>';$('#chLoc').innerHTML=ch('locales');const cf=e.cargoFreq||{};const ef=FREQ[e.frecuencia||'quincenal'];$('#chCar').innerHTML=lista('cargos').map(v=>{const n=W().filter(w=>activo(w)&&w.cargo===v).length;return `<div class="prow"><div><b>${esc(v)}</b><small class="msm">${n} trabajador(es)</small></div><select data-cf="${esc(v)}" aria-label="Frecuencia de ${esc(v)}"><option value="">Empresa (${ef})</option>${Object.entries(FREQ).map(([k,t])=>`<option value="${k}" ${cf[v]===k?'selected':''}>${t}</option>`).join('')}</select><button type="button" class="x sm" data-rm="cargos" data-v="${esc(v)}" aria-label="Quitar ${esc(v)}">×</button></div>`}).join('')||'<span class="msg">Sin puestos todavía.</span>';
+}
+async function guardarCfg(ev){
+  ev.preventDefault();const F=$('#cfgF');const e={...E(),id:eid};
+  for(const k of ['nombre','ruc','ciudad','direccion','actividad','representante','dniRep','regimen','frecuencia','codVale','codBono'])e[k]=F[k].value.trim();
+  for(const k of ['rmv','uit','adelanto','rma','prima','onp'])e[k]=num(F[k].value);
+  e.essalud=F.essalud.checked;e.com={};for(const a of ['Habitat','Integra','Prima','Profuturo'])e.com[a]=num(F['c_'+a].value);
+  if(!eid){e.id='e'+Date.now().toString(36);eid=e.id}
+  try{await put('empresas',e.id,e);toast('Empresa guardada')}catch(err){toast('No se pudo guardar ('+(err&&err.code||'error')+')',1)}
+}
+async function nuevaEmp(){const id='e'+Date.now().toString(36);try{await put('empresas',id,{...DEF_EMP,id});setEmp(id);go('config');toast('Empresa creada: completa sus datos')}catch(_){toast('No se pudo crear la empresa.',1)}}
+
+/* ---------- Almacenamiento ---------- */
+async function put(col,id,data){if(!db)throw{code:'sin_conexion'};return db.collection(col).doc(id).set(data)}
+async function del(col,id){if(!db)throw{code:'sin_conexion'};return db.collection(col).doc(id).delete()}
+
+/* ---------- Sesión, accesos y licencias ---------- */
+let role=null,est=null,lic={},perfs={},notas={},sb=null,started=false,cuenta=null,instalar=null;
+const esProv=()=>role==='proveedor';
+const today=()=>ymd(hoy());
+function gate(html){$('#gate').hidden=!html;if(html){$('#gBodyG').innerHTML=html;const f=$('#gBodyG input');if(f)setTimeout(()=>f.focus(),60)}}
+const gmsg=(t,w)=>{const m=$('#gMsg');if(m){m.textContent=t;m.style.color=w?'var(--warn)':''}};
+const salirBtn=`<div class="acts" style="margin-top:16px"><button class="btn gh" data-g="salir">Cerrar sesión</button></div>`;
+const errTxt=e=>{const m=String(e&&e.message||e||'');if(/Invalid login/i.test(m))return'Correo o contraseña incorrectos.';if(/Email not confirmed/i.test(m))return'Confirma tu correo con el enlace que te enviamos y vuelve a intentar.';if(/already registered|already been registered/i.test(m))return'Ese correo ya tiene cuenta: inicia sesión.';if(/Password should be/i.test(m))return'La contraseña debe tener al menos 8 caracteres.';if(/rate limit/i.test(m))return'Demasiados intentos. Espera unos minutos.';return m||'Ocurrió un error.'};
+function pLogin(msg){gate(`<h2>Iniciar sesión</h2><p>Ingresa con tu correo y contraseña.</p><form id="fLogin" class="fg"><label>Correo<input name="email" type="email" autocomplete="username" required></label><label>Contraseña<input name="pass" type="password" autocomplete="current-password" required></label><button class="btn" type="submit">Ingresar</button></form><p class="msg" id="gMsg" style="margin:10px 0 0"></p><div class="acts" style="margin-top:14px"><button class="btn gh sm" data-g="registro">Crear cuenta</button><button class="btn gh sm" data-g="olvido">Olvidé mi contraseña</button></div>`);if(msg)gmsg(msg)}
+function pRegistro(){gate(`<h2>Crear cuenta</h2><p>Necesitas el código de acceso de tu empresa.</p><form id="fReg" class="fg"><label>Nombre completo<input name="nombre" required autocomplete="name"></label><label>Correo<input name="email" type="email" required autocomplete="username"></label><label>Contraseña (mínimo 8 caracteres)<input name="pass" type="password" minlength="8" required autocomplete="new-password"></label><label>Código de acceso<input name="codigo" required placeholder="Ej.: SAL-2026" autocapitalize="characters"></label><button class="btn" type="submit">Crear cuenta</button></form><p class="msg" id="gMsg" style="margin:10px 0 0"></p><div class="acts" style="margin-top:14px"><button class="btn gh sm" data-g="login">Ya tengo cuenta</button></div>`)}
+function pOlvido(){gate(`<h2>Recuperar contraseña</h2><p>Te enviaremos un enlace a tu correo para crear una nueva.</p><form id="fOlv" class="fg"><label>Correo<input name="email" type="email" required autocomplete="username"></label><button class="btn" type="submit">Enviar enlace</button></form><p class="msg" id="gMsg" style="margin:10px 0 0"></p><div class="acts" style="margin-top:14px"><button class="btn gh sm" data-g="login">Volver</button></div>`)}
+function pNuevaClave(){gate(`<h2>Nueva contraseña</h2><p>Escribe tu nueva contraseña.</p><form id="fClave" class="fg"><label>Nueva contraseña<input name="pass" type="password" minlength="8" required autocomplete="new-password"></label><button class="btn" type="submit">Guardar contraseña</button></form><p class="msg" id="gMsg" style="margin:10px 0 0"></p>`)}
+function pCodigo(msg){gate(`<h2>Acceso a tu empresa</h2><p>Escribe tu nombre y el código de acceso que te dio tu proveedor.</p><form id="fCod" class="fg"><label>Tu nombre<input name="nombre" required value="${esc(cuenta?.user_metadata?.nombre||'')}"></label><label>Código de acceso<input name="codigo" required placeholder="Ej.: SAL-2026" autocapitalize="characters"></label><button class="btn" type="submit">Solicitar acceso</button></form><p class="msg" id="gMsg" style="margin:10px 0 0"></p>${salirBtn}`);if(msg)gmsg(msg,1)}
+async function verificar(){
+  const {data,error}=await sb.rpc('mi_estado');
+  if(error){gate(`<h2>No se pudo conectar</h2><p>Revisa tu conexión a internet.</p><div class="acts"><button class="btn" data-g="reintentar">Reintentar</button><button class="btn gh" data-g="salir">Cerrar sesión</button></div>`);return}
+  est=data||{};const e=est.estado;
+  if(e==='sin_sesion'){pLogin();return}
+  if(e==='sin_perfil'){const md=cuenta?.user_metadata||{};if(md.codigo&&!verificar.auto){verificar.auto=1;const r=await sb.rpc('solicitar_acceso',{p_nombre:md.nombre||'',p_codigo:md.codigo});if(r.data&&r.data.ok)return verificar();pCodigo('El código registrado no es válido. Escríbelo de nuevo.');return}pCodigo();return}
+  if(e==='pendiente'){gate(`<h2>Solicitud enviada</h2><p>Tu acceso está pendiente de aprobación. Cuando lo aprueben, esta pantalla se abrirá sola.</p><span class="pill a">Pendiente · ${esc(est.nombre||'')} · ${esc(est.codigo||'')}</span><div class="acts" style="margin-top:16px"><button class="btn gh" data-g="otro">Usar otro código</button><button class="btn gh" data-g="salir">Cerrar sesión</button></div>`);vigilar();return}
+  if(e==='rechazado'||e==='inactivo'){gate(`<h2>Sin acceso</h2><p>Tu acceso ${e==='rechazado'?'fue rechazado':'fue desactivado'}. Comunícate con tu proveedor.</p><div class="acts"><button class="btn gh" data-g="otro">Usar otro código</button><button class="btn gh" data-g="salir">Cerrar sesión</button></div>`);vigilar();return}
+  if(e==='suspendida'){gate(`<h2>Acceso suspendido</h2><p>La licencia de ${esc(est.empresa||'tu empresa')} está suspendida. Comunícate con tu proveedor para reactivarla.</p>`+salirBtn);vigilar();return}
+  if(e==='vencida'){gate(`<h2>Licencia vencida</h2><p>La licencia de ${esc(est.empresa||'tu empresa')} venció el ${esc(fd(est.vence))}. Comunícate con tu proveedor para renovarla.</p>`+salirBtn);vigilar();return}
+  if(e==='sin_cupo'){gate(`<h2>Límite de usuarios alcanzado</h2><p>${esc(est.empresa||'Tu empresa')} ya usa todos los usuarios contratados. Pide a tu proveedor ampliar el plan.</p>`+salirBtn);vigilar();return}
+  role=est.rol;if(!esProv()&&eid!==est.empresa_id){eid=est.empresa_id;try{localStorage.setItem('pl_emp',eid)}catch(_){}subE=null;planDirty=false}
+  pintarYo();gate('');if(!started){started=true;iniciarDatos()}else{subPlans();applyRole()}
+}
+let vig=null;function vigilar(){if(vig)return;vig=[db.watch('perfiles',()=>verificar()),db.watch('licencias',()=>verificar())]}
+function pintarYo(){const n=est?.nombre||cuenta?.user_metadata?.nombre||'';$('#meBox').innerHTML=`<span class="av" style="background:${avc(n||cuenta?.email||'?')};width:30px;height:30px;font-size:12px">${esc(ini(n||cuenta?.email||'?'))}</span><div style="flex:1;min-width:0"><b></b><span class="me-mail"></span></div><button class="kb" data-g="salir" title="Cerrar sesión" aria-label="Cerrar sesión" style="color:#cfe1d9">⎋</button>`;$('#meBox b').textContent=n||'Usuario';$('#meBox .me-mail').textContent=esProv()?'Proveedor del sistema':(ROLT[role]||'')+' · '+(cuenta?.email||'')}
+const ROLT={admin:'Administrador',operador:'Operador',proveedor:'Proveedor'};
+function applyRole(){
+  const p=esProv();$('#navLic').hidden=!p;$('#cfgNew').hidden=!p;$('#empSel').disabled=!p;
+  $$('#nav [data-m=config]').forEach(b=>b.hidden=role==='operador');
+  if(role==='operador'&&view==='config')go('personal');else refresh();
+}
+async function cargarProv(){if(!esProv())return;const [l,p,n]=await Promise.all([sb.from('licencias').select('*'),sb.from('perfiles').select('*'),sb.from('proveedor_notas').select('*')]);lic={};for(const r of l.data||[])lic[r.empresa_id]=r;perfs={};for(const r of p.data||[])perfs[r.user_id]=r;notas={};for(const r of n.data||[])notas[r.empresa_id]=r;renderEmp();if(view==='lic')renderLic()}
+const genCod=n=>(String(n||'EMP').normalize('NFD').replace(/[^A-Za-z]/g,'').slice(0,3).toUpperCase()||'EMP')+'-'+String(Math.floor(1000+Math.random()*9000));
+const usados=e=>Object.values(perfs).filter(p=>p.empresa_id===e&&p.estado==='activo').sort((a,b)=>String(a.aprobado||a.creado).localeCompare(String(b.aprobado||b.creado)));
+function renderLic(){
+  if(view!=='lic'||!esProv())return;
+  const sols=Object.values(perfs).filter(p=>p.estado==='pendiente');
+  const ing=emps.reduce((s,e)=>s+((lic[e.id]||{}).estado==='suspendida'?0:num((notas[e.id]||{}).precio)),0);
+  $('#lK').innerHTML=kpi(emps.length,'Empresas clientes','ok')+kpi(Object.values(perfs).filter(p=>p.estado==='activo').length,'Usuarios activos')+kpi(sols.length,'Solicitudes pendientes',sols.length?'a':'')+kpi(S(ing),'Ingreso mensual (licencias activas)');
+  const byCode=c=>emps.find(e=>String((lic[e.id]||{}).codigo||'').toUpperCase()===String(c||'').toUpperCase());
+  $('#lSol').innerHTML=sols.length?`<div class="sec" style="margin-top:0;margin-bottom:18px"><h2>Solicitudes de acceso<span class="pill a">${sols.length}</span></h2><div class="tbl"><table class="stack"><thead><tr><th>Persona</th><th>Código</th><th>Empresa</th><th>Cupos</th><th></th></tr></thead><tbody>${sols.map(s=>{const e=byCode(s.codigo);const L=e?lic[e.id]||{}:{};const u=e?usados(e.id).length:0,mx=num(L.max_usuarios)||1,lleno=!e||u>=mx;return `<tr data-uid="${esc(s.user_id)}" data-emp="${esc(e?e.id:'')}"><td><div class="who">${av(s.nombre)}<div><b>${esc(s.nombre||'Sin nombre')}</b><small>${esc(s.email||'')} · ${esc(fds(String(s.creado||'').slice(0,10)))}</small></div></div></td><td>${esc(s.codigo||'')}</td><td>${e?esc(e.nombre):'<span class="pill p">Código no válido</span>'}</td><td>${e?`${u} de ${mx}${lleno?' · <span style="color:var(--warn)">sin cupo</span>':''}`:'—'}</td><td class="n"><div class="acts" style="justify-content:flex-end">${e&&!lleno?'<button class="btn sm" data-ap="admin">Aprobar como administrador</button><button class="btn gh sm" data-ap="operador">Aprobar como operador</button>':''}<button class="btn gh sm" data-rj>Rechazar</button></div></td></tr>`}).join('')}</tbody></table></div></div>`:'';
+  $('#lEmp').innerHTML=emps.length?emps.map(e=>{const L=lic[e.id]||{},Pv=notas[e.id]||{},us=usados(e.id),mx=num(L.max_usuarios)||1;const ina=Object.values(perfs).filter(p=>p.empresa_id===e.id&&p.estado==='inactivo');
+    const est2=!L.empresa_id?['Sin licencia','p']:L.estado==='suspendida'?['Suspendida','p']:L.vence&&L.vence<today()?['Vencida','p']:L.vence&&dias(L.vence)<=7?['Vence pronto','a']:['Activa','ok'];
+    return `<div class="lcard" data-eid="${esc(e.id)}"><div class="lhead"><h3>${esc(e.nombre)}</h3><span class="pill ${est2[1]}">${est2[0]}</span><div class="seats" title="${us.length} de ${mx} usuarios">${Array.from({length:Math.max(mx,us.length)},(_,i)=>`<span class="seat ${i<us.length?(i<mx?'u':'x'):''}"></span>`).join('')}</div><span class="msm" style="display:inline">${us.length}/${mx} usuarios</span></div>
+    <div class="lgrid"><label>Usuarios contratados<input type="number" min="1" step="1" data-l="max_usuarios" value="${esc(mx)}"></label><label>Estado<select data-l="estado"><option value="activa">Activa</option><option value="suspendida" ${L.estado==='suspendida'?'selected':''}>Suspendida</option></select></label><label>Vence el<input type="date" data-l="vence" value="${esc(L.vence||'')}"></label><label>Código de acceso<input data-l="codigo" value="${esc(L.codigo||'')}" placeholder="Sin código"></label><label>Precio mensual (S/)<input type="number" step="0.01" data-pv="precio" value="${esc(Pv.precio??'')}"></label><label>Contacto<input data-pv="contacto" value="${esc(Pv.contacto||'')}" placeholder="Nombre y celular"></label></div>
+    <div class="acts" style="margin-bottom:6px"><button class="btn gh sm" data-gc>Generar código nuevo</button><button class="btn gh sm" data-ir>Abrir esta empresa</button></div>
+    ${us.length?us.map((a,i)=>`<div class="urow" data-uid="${esc(a.user_id)}">${av(a.nombre)}<div><b>${esc(a.nombre||'Usuario')}</b><small class="msm">${esc(a.email||'')} · desde ${esc(fds(String(a.aprobado||'').slice(0,10)))}${i>=mx?' · <span style="color:var(--warn)">fuera del límite: no puede entrar</span>':''}</small></div><select data-rol aria-label="Rol"><option value="admin" ${a.rol==='admin'?'selected':''}>Administrador</option><option value="operador" ${a.rol!=='admin'?'selected':''}>Operador</option></select><button class="btn gh sm" data-qx>Quitar acceso</button></div>`).join(''):'<p class="msg" style="margin:4px 0 0">Aún no hay usuarios. Entrega el código de acceso a quienes contrató la empresa.</p>'}
+    ${ina.length?`<p class="msm" style="margin:10px 0 4px">Sin acceso</p>`+ina.map(a=>`<div class="urow" data-uid="${esc(a.user_id)}">${av(a.nombre)}<div><b>${esc(a.nombre||'Usuario')}</b><small class="msm">${esc(a.email||'')}</small></div><button class="btn gh sm" data-re>Reactivar</button></div>`).join(''):''}</div>`}).join(''):'<div class="empty">Registra tu primera empresa cliente.</div>';
+}
+async function sbDo(q,ok){const {error}=await q;if(error){toast(errTxt(error),1);return false}if(ok)toast(ok);await cargarProv();return true}
+function makeDb(sb){
+  const subs=new Map();
+  function watch(table,fn){let s=subs.get(table);if(!s){s={ls:new Set(),t:0};s.ch=sb.channel('rt-'+table).on('postgres_changes',{event:'*',schema:'public',table},()=>{clearTimeout(s.t);s.t=setTimeout(()=>s.ls.forEach(f=>f()),300)}).subscribe();subs.set(table,s)}s.ls.add(fn);return()=>s.ls.delete(fn)}
+  const fail=e=>({code:e&&e.code||'error',message:e&&e.message||''});
+  const empOf=(c,id,d)=>c==='empresas'||c==='plantillas'?id:d.empresaId;
+  function coll(c,filter){return{
+    where:(k,op,v)=>coll(c,{k,v}),
+    doc:id=>({id,
+      set:async d=>{const row={id,data:d};if(c!=='empresas')row.empresa_id=empOf(c,id,d);const {error}=await sb.from(c).upsert(row);if(error)throw fail(error)},
+      delete:async()=>{const {error}=await sb.from(c).delete().eq('id',id);if(error)throw fail(error)},
+      onSnapshot:(n,err)=>{const run=async()=>{const {data,error}=await sb.from(c).select('id,data').eq('id',id).maybeSingle();if(error){err&&err(fail(error));return}n({id,exists:!!data,data:()=>data?data.data:undefined,metadata:{fromCache:false,hasPendingWrites:false}})};run();return watch(c,run)}}),
+    onSnapshot:(n,err)=>{const run=async()=>{let q=sb.from(c).select('id,data');if(filter)q=q.eq('empresa_id',filter.v);const {data,error}=await q;if(error){err&&err(fail(error));return}const docs=(data||[]).map(r=>({id:r.id,exists:true,data:()=>r.data}));n({docs,size:docs.length,empty:!docs.length,metadata:{fromCache:false,hasPendingWrites:false}})};run();return watch(c,run)}}}
+  return{collection:c=>coll(c),watch};
+}
+
+async function exportResp(){const d={sistema:'Planilla',version:1,fecha:new Date().toISOString(),empresas:emps.filter(e=>e.id===eid),trabajadores:workers.filter(mine),planillas:Object.values(plans).filter(p=>p.empresaId===eid),plantillas:tpls[eid]?[{id:eid,data:tpls[eid]}]:[]};await save(`Respaldo ${E().nombre} ${ymd(hoy())}.json`,JSON.stringify(d,null,1))}
+async function importResp(f){try{const j=JSON.parse(await f.text());if(j.sistema!=='Planilla'||!Array.isArray(j.empresas)||!j.empresas.length)throw new Error('El archivo no es un respaldo de Planilla.');
+  const e0=j.empresas[0].id;let n=0;
+  for(const e of j.empresas){await put('empresas',e.id,e);if(!lic[e.id]){const {error}=await sb.from('licencias').insert({empresa_id:e.id,max_usuarios:1,estado:'activa',codigo:genCod(e.nombre)});if(error)throw error}}
+  for(const t of j.trabajadores||[]){const d={...t,empresaId:t.empresaId||e0};if(d.docs)for(const k of Object.keys(d.docs))if(!String(d.docs[k].id||'').includes('/'))delete d.docs[k];await put('trabajadores',d.id,d);n++}
+  for(const p of j.planillas||[]){await put('planillas',p.id,{...p,empresaId:p.empresaId||e0})}
+  for(const p of j.plantillas||[]){await put('plantillas',p.id,p.data||{})}
+  await cargarProv();toast(`Respaldo importado: ${j.empresas.length} empresa(s), ${n} trabajadores, ${(j.planillas||[]).length} planilla(s)`)}catch(e){toast(errTxt(e),1)}}
+/* ---------- Navegación ---------- */
+function setEmp(id){eid=id;$('#cfgF').dataset.loaded='';try{localStorage.setItem('pl_emp',id)}catch(_){}planDirty=false;subPlans();renderPer();refresh()}
+function go(v){view=v;$$('#nav button').forEach(b=>b.classList.toggle('on',b.dataset.m===v));$$('.view').forEach(s=>s.hidden=s.id!=='v-'+v);window.scrollTo({top:0});refresh()}
+function refresh(){renderEmp();({personal:renderPersonal,post:renderPost,planilla:renderPlan,pagos:renderPagos,docs:renderDocsV,config:renderCfg,lic:renderLic})[view]()}
+
+$('#nav').addEventListener('click',e=>{const b=e.target.closest('button');if(b)go(b.dataset.m)});
+$('#empSel').addEventListener('change',e=>setEmp(e.target.value));
+$('#q').addEventListener('input',renderPersonal);
+$('#pTabs').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;pF=b.dataset.f;$$('#pTabs button').forEach(c=>c.classList.toggle('on',c===b));renderPersonal()});
+$('#sTabs').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;sF=b.dataset.f;$$('#sTabs button').forEach(c=>c.classList.toggle('on',c===b));renderPost()});
+function rowClick(e){
+  const kb=e.target.closest('[data-kb]');if(kb){const dd=kb.nextElementSibling;const on=dd.classList.contains('on');$$('.dd.on').forEach(d=>d.classList.remove('on'));if(!on)dd.classList.add('on');e.stopPropagation();return}
+  const tr=e.target.closest('tr[data-id]');if(!tr)return;const w=workers.find(x=>x.id===tr.dataset.id);if(!w)return;const a=e.target.closest('[data-a]');
+  $$('.dd.on').forEach(d=>d.classList.remove('on'));
+  if(!a){abrir(w.id);return}
+  ({open:()=>abrir(w.id),cese:()=>abrirCese(w),del:()=>abrirDel(w),react:()=>reincorporar(w),hire:()=>{abrir(w.id,'p');contratar()}})[a.dataset.a]?.();
+}
+$('#pG').addEventListener('click',rowClick);$('#sG').addEventListener('click',rowClick);
+document.addEventListener('click',e=>{if(!e.target.closest('.menu'))$$('.dd.on').forEach(d=>d.classList.remove('on'))});
+$('#pA').addEventListener('click',e=>{const b=e.target.closest('[data-open]');if(b)abrir(b.dataset.open)});
+$('#nuevo').addEventListener('click',()=>abrir(null,'w'));$('#nuevoPost').addEventListener('click',()=>abrir(null,'p'));
+$('#expBD').addEventListener('click',exportBD);
+$('#cerrar').addEventListener('click',cerrar);$('#cancelar').addEventListener('click',cerrar);$('#ov').addEventListener('click',cerrar);
+$$('[data-close]').forEach(b=>b.addEventListener('click',()=>{$$('.mod').forEach(m=>m.classList.remove('on'));if(!$('#pan').classList.contains('on'))$('#ov').classList.remove('on')}));
+document.addEventListener('keydown',e=>{if(e.key!=='Escape')return;if($('#mAdd').classList.contains('on')){$('#mAdd').classList.remove('on');return}cerrar()});
+$('#seg').addEventListener('click',e=>{const b=e.target.closest('button');if(b)setSit(b.dataset.s)});
+$('#form').addEventListener('submit',guardar);$('#contratar').addEventListener('click',contratar);
+$('#form').fondos.addEventListener('change',renderDocs);$('#form').cargo.addEventListener('change',renderDocs);$('#form').proceso.addEventListener('change',renderDocs);
+$('#refs').addEventListener('input',e=>{const r=e.target.dataset.r;if(!r)return;const i=+e.target.closest('.ref').dataset.i;refs[i][r]=r==='ok'?e.target.checked:e.target.value});
+$('#refs').addEventListener('change',e=>{if(e.target.dataset.r==='ok'){const i=+e.target.closest('.ref').dataset.i;refs[i].ok=e.target.checked}});
+$('#docs').addEventListener('change',e=>{if(e.target.matches('input[type=file]'))subir(e.target)});
+$('#docs').addEventListener('click',e=>{const k=e.target.dataset&&e.target.dataset.x;if(k){delete work[k];renderDocs();$('#estadoG').textContent='Pulsa Guardar para confirmar.'}});
+$('#ceOk').addEventListener('click',registrarCese);$('#delOk').addEventListener('click',eliminar);
+document.addEventListener('change',e=>{if(e.target.matches('[data-per] select[data-y]'))setPer(e.target.value+'-'+per.split('-')[1])});
+document.addEventListener('click',e=>{const b=e.target.closest('[data-per] [data-mo]');if(b)setPer(per.split('-')[0]+'-'+String(b.dataset.mo).padStart(2,'0'))});
+$('#plBody').addEventListener('input',onPlanInput);
+$('#plBody').addEventListener('click',e=>{
+  if(e.target.closest('#pCrear'))crearPlan();
+  else if(e.target.closest('#pSync'))syncTrab();
+  else if(e.target.closest('#pCerrar')){plan.estado=plan.estado==='cerrada'?'borrador':'cerrada';guardarPlan();renderPlan();toast(plan.estado==='cerrada'?'Planilla cerrada: ya no se puede editar':'Planilla reabierta')}
+  else{const t=e.target.closest('[data-c]');if(t&&!t.disabled){plan.conceptos={...(plan.conceptos||{})};const k=t.dataset.c;plan.conceptos[k]=!plan.conceptos[k];if(k==='grati'&&plan.conceptos.grati)for(const {w,f} of filasDe())if(!num(f.grati))f.grati=gratiSug(w,plan.periodo);guardarPlan();renderPlan()}}
+});
+$('#pPlame').addEventListener('click',exportPlame);$('#pCsv').addEventListener('click',exportCsv);$('#pBol').addEventListener('click',exportBoletas);
+$('#gBody').addEventListener('change',e=>{if(e.target.id==='gTanda'){gT=e.target.value;renderPagos();return}onPago(e)});
+$('#gBody').addEventListener('input',e=>{if(e.target.id==='gq')renderPagos()});
+$('#gBody').addEventListener('click',e=>{const t=e.target.closest('#gTabs button');if(t){gF=t.dataset.f;renderPagos();return}const pb=e.target.closest('[data-a=pay],[data-a=unpay]');if(pb){marcarPago(pb.closest('tr'),pb.dataset.a==='pay');return}if(e.target.dataset.a==='conf'){const tr=e.target.closest('tr');genConf(tr.dataset.t,tr.dataset.q)}});
+$('#tList').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;tplSel=b.dataset.k;$('#tText').value=tplText(tplSel);renderDocsV()});
+$('#tPh').addEventListener('click',e=>{const p=e.target.dataset.p;if(!p)return;const t=$('#tText');t.setRangeText('{{'+p+'}}',t.selectionStart,t.selectionEnd,'end');t.focus()});
+$('#tGen').addEventListener('click',genDoc);
+$('#tSave').addEventListener('click',async()=>{const d={...(tpls[eid]||{})};d[tplSel]=$('#tText').value;try{await put('plantillas',eid,d);toast('Plantilla guardada')}catch(_){toast('No se pudo guardar.',1)}});
+$('#tReset').addEventListener('click',async()=>{const d={...(tpls[eid]||{})};delete d[tplSel];$('#tText').value=TPL[tplSel].x;try{await put('plantillas',eid,d);toast('Texto original restaurado')}catch(_){}});
+$('#cfgF').addEventListener('submit',guardarCfg);
+$('#cfgResp').addEventListener('click',exportResp);
+$('#impResp').addEventListener('change',e=>{const f=e.target.files[0];if(f)importResp(f);e.target.value=''});
+$('#licNew').addEventListener('click',async()=>{const id='e'+Date.now().toString(36);try{await put('empresas',id,{...DEF_EMP,id,nombre:'Nueva empresa cliente'});const {error}=await sb.from('licencias').insert({empresa_id:id,max_usuarios:1,estado:'activa',codigo:genCod('EMP')});if(error)throw error;await cargarProv();setEmp(id);go('config');toast('Empresa creada: completa sus datos')}catch(e){toast(errTxt(e),1)}});
+$('#gate').addEventListener('click',async e=>{const g=e.target.closest('[data-g]');if(!g)return;const a=g.dataset.g;
+  if(a==='registro')pRegistro();else if(a==='login')pLogin();else if(a==='olvido')pOlvido();else if(a==='reintentar')verificar();else if(a==='otro')pCodigo();
+  else if(a==='salir'){await sb.auth.signOut();location.reload()}});
+document.addEventListener('click',async e=>{const g=e.target.closest('#meBox [data-g=salir]');if(g){await sb.auth.signOut();location.reload()}});
+$('#gate').addEventListener('submit',async e=>{e.preventDefault();const f=e.target,v=n=>f[n]?f[n].value.trim():'';const b=f.querySelector('button[type=submit]');b.disabled=true;gmsg('Un momento…');try{
+  if(f.id==='fLogin'){const {error}=await sb.auth.signInWithPassword({email:v('email'),password:f.pass.value});if(error)throw error}
+  else if(f.id==='fReg'){const cd=v('codigo').toUpperCase();const {data,error}=await sb.auth.signUp({email:v('email'),password:f.pass.value,options:{data:{nombre:v('nombre'),codigo:cd},emailRedirectTo:location.origin+location.pathname}});if(error)throw error;if(!data.session){gate(`<h2>Revisa tu correo</h2><p>Te enviamos un enlace a <b>${esc(v('email'))}</b> para confirmar tu cuenta. Después de confirmarla, inicia sesión aquí.</p><div class="acts"><button class="btn" data-g="login">Ir a iniciar sesión</button></div>`);return}}
+  else if(f.id==='fOlv'){const {error}=await sb.auth.resetPasswordForEmail(v('email'),{redirectTo:location.origin+location.pathname});if(error)throw error;gmsg('Listo: revisa tu correo y sigue el enlace.');b.disabled=false;return}
+  else if(f.id==='fClave'){const {error}=await sb.auth.updateUser({password:f.pass.value});if(error)throw error;toast('Contraseña actualizada');verificar();return}
+  else if(f.id==='fCod'){const {data,error}=await sb.rpc('solicitar_acceso',{p_nombre:v('nombre'),p_codigo:v('codigo')});if(error)throw error;if(!data.ok){gmsg('Ese código no existe. Revísalo con tu proveedor.',1);b.disabled=false;return}verificar();return}
+}catch(err){gmsg(errTxt(err),1);b.disabled=false}});
+$('#v-lic').addEventListener('change',async e=>{const c=e.target.closest('[data-eid]');if(!c)return;const id=c.dataset.eid;const t=e.target;
+  if(t.dataset.l){let v=t.value.trim();if(t.dataset.l==='max_usuarios')v=Math.max(1,parseInt(v)||1);if(t.dataset.l==='codigo')v=v.toUpperCase()||null;if(t.dataset.l==='vence')v=v||null;await sbDo(sb.from('licencias').upsert({empresa_id:id,[t.dataset.l]:v}),'Licencia actualizada')}
+  else if(t.dataset.pv){await sbDo(sb.from('proveedor_notas').upsert({empresa_id:id,[t.dataset.pv]:t.dataset.pv==='precio'?(t.value===''?null:num(t.value)):t.value.trim()}),'Guardado')}
+  else if(t.matches('[data-rol]')){const u=t.closest('[data-uid]').dataset.uid;await sbDo(sb.from('perfiles').update({rol:t.value}).eq('user_id',u),'Rol actualizado')}});
+$('#v-lic').addEventListener('click',async e=>{
+  const sr=e.target.closest('tr[data-uid]');
+  if(sr&&(e.target.dataset.ap||e.target.matches('[data-rj]'))){const u=sr.dataset.uid;
+    if(e.target.dataset.ap)await sbDo(sb.from('perfiles').update({estado:'activo',empresa_id:sr.dataset.emp,rol:e.target.dataset.ap}).eq('user_id',u),'Acceso aprobado');
+    else await sbDo(sb.from('perfiles').update({estado:'rechazado'}).eq('user_id',u),'Solicitud rechazada');return}
+  const c=e.target.closest('[data-eid]');if(!c)return;const id=c.dataset.eid;
+  if(e.target.matches('[data-gc]')){const em=emps.find(x=>x.id===id);await sbDo(sb.from('licencias').upsert({empresa_id:id,codigo:genCod(em&&em.nombre)}),'Código nuevo generado')}
+  else if(e.target.matches('[data-ir]')){setEmp(id);go('personal')}
+  else if(e.target.matches('[data-qx]')){const u=e.target.closest('[data-uid]').dataset.uid;await sbDo(sb.from('perfiles').update({estado:'inactivo'}).eq('user_id',u),'Acceso quitado')}
+  else if(e.target.matches('[data-re]')){const u=e.target.closest('[data-uid]').dataset.uid;await sbDo(sb.from('perfiles').update({estado:'activo'}).eq('user_id',u),'Acceso reactivado')}});
+document.addEventListener('click',async e=>{const a=e.target.closest('a[data-blob]');if(!a)return;e.preventDefault();const w=window.open('','_blank');const {data,error}=await sb.storage.from('documentos').createSignedUrl(a.dataset.blob,300);if(error||!data){if(w)w.close();toast('No se pudo abrir el archivo.',1);return}if(w)w.location=data.signedUrl;else location.href=data.signedUrl});
+window.addEventListener('beforeinstallprompt',e=>{e.preventDefault();instalar=e;$('#btnInst').hidden=false});
+$('#btnInst').addEventListener('click',async()=>{if(!instalar)return;instalar.prompt();await instalar.userChoice;instalar=null;$('#btnInst').hidden=true});
+
+$('#cfgF').addEventListener('click',async e=>{const rm=e.target.closest('[data-rm]');if(rm){quitarItem(rm.dataset.rm,rm.dataset.v);return}const ad=e.target.closest('[data-addc]');if(ad){const inp=ad.dataset.addc==='cargos'?$('#inCar'):$('#inLoc');if(await agregarItem(ad.dataset.addc,inp.value)){inp.value='';renderCfg()}}});
+$('#cfgF').addEventListener('change',async e=>{const s=e.target.closest('[data-cf]');if(!s)return;const en={...E(),id:eid};en.cargoFreq={...(en.cargoFreq||{})};if(s.value)en.cargoFreq[s.dataset.cf]=s.value;else delete en.cargoFreq[s.dataset.cf];try{await put('empresas',eid,en);emps=emps.map(x=>x.id===eid?en:x);toast(s.dataset.cf+': '+(s.value?FREQ[s.value]:'frecuencia de la empresa'))}catch(_){toast('No se pudo guardar.',1)}});
+$('#cfgF').addEventListener('keydown',e=>{if(e.key==='Enter'&&(e.target.id==='inLoc'||e.target.id==='inCar')){e.preventDefault();e.target.nextElementSibling.click()}});
+$('#form').addEventListener('change',e=>{const s=e.target;if(!s.matches('select[data-add]'))return;if(s.value==='__add'){s.value=s.dataset.prev||'';pedirNuevo(s)}else s.dataset.prev=s.value});
+$('#adOk').addEventListener('click',async()=>{const v=$('#adIn').value.trim();if(!v||!addSel)return;if(await agregarItem(addSel.dataset.add,v)){for(const n of ['local','localPost','cargo','puesto']){const s=$('#form')[n];if(s.dataset.add===addSel.dataset.add)fillSel(s,s===addSel?v:s.value)}addSel.dispatchEvent(new Event('change',{bubbles:true}))}$('#mAdd').classList.remove('on')});
+$('#adNo').addEventListener('click',()=>$('#mAdd').classList.remove('on'));
+$('#adIn').addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefault();$('#adOk').click()}});$('#cfgNew').addEventListener('click',nuevaEmp);
+
+loadPlan();renderPer();refresh();
+function iniciarDatos(){
+  const t=setTimeout(()=>toast('Los datos tardan en cargar; revisa tu conexión.',1),12000);
+  const err=e=>{clearTimeout(t);toast('No se pudieron leer los datos ('+(e.message||e.code)+')',1)};
+  db.collection('empresas').onSnapshot(s=>{emps=s.docs.map(d=>({...d.data(),id:d.id}));if(esProv()&&!emps.find(e=>e.id===eid)&&emps[0])eid=emps[0].id;subPlans();refresh()},err);
+  db.collection('trabajadores').onSnapshot(s=>{clearTimeout(t);workers=s.docs.map(d=>({...d.data(),id:d.id}));if(!$('#pan').classList.contains('on'))refresh();else renderEmp()},err);
+  db.collection('plantillas').onSnapshot(s=>{tpls={};for(const d of s.docs)tpls[d.id]=d.data();if(view==='docs')renderDocsV()},err);
+  if(esProv()){cargarProv();for(const tb of ['licencias','perfiles','proveedor_notas'])db.watch(tb,cargarProv)}
+  else{db.watch('licencias',verificar);db.watch('perfiles',verificar)}
+  applyRole();
+}
+(async()=>{
+  const C=window.PLANILLA_CONFIG||{};
+  if(!window.supabase||!C.supabaseUrl||/TU-PROYECTO/.test(C.supabaseUrl)){gate('<h2>Falta configurar</h2><p>Completa el archivo <b>config.js</b> con la dirección y la clave pública de tu proyecto de Supabase (ver la guía de instalación).</p>');return}
+  sb=window.supabase.createClient(C.supabaseUrl,C.supabaseKey||C.supabaseAnonKey,{auth:{persistSession:true,autoRefreshToken:true,detectSessionInUrl:true}});
+  db=makeDb(sb);
+  assets={upload:async f=>{const path=`${eid}/${Date.now().toString(36)}-${String(f.name).normalize('NFD').replace(/[^\w.\-]+/g,'_')}`;const {error}=await sb.storage.from('documentos').upload(path,f,{contentType:f.type||undefined});if(error)throw error;return{id:path}},delete:async id=>{await sb.storage.from('documentos').remove([id])}};
+  dl={save:async({filename,data})=>{const b=data instanceof Blob?data:new Blob([data],{type:/\.csv$/i.test(filename)?'text/csv;charset=utf-8':'text/plain;charset=utf-8'});const u=URL.createObjectURL(b);const a=document.createElement('a');a.href=u;a.download=filename;document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(u),5000);return{status:'saved'}}};
+  if('serviceWorker' in navigator&&location.protocol==='https:')navigator.serviceWorker.register('sw.js').catch(()=>{});
+  let listo=false,recup=/type=recovery/.test(location.hash);
+  sb.auth.onAuthStateChange((ev,s)=>{cuenta=s?.user||null;if(ev==='PASSWORD_RECOVERY'){recup=true;pNuevaClave();return}if(ev==='SIGNED_IN'&&listo&&!recup&&!started)verificar();if(ev==='SIGNED_OUT'&&started)location.reload()});
+  const {data:{session}}=await sb.auth.getSession();cuenta=session?.user||null;listo=true;
+  if(recup){pNuevaClave();return}
+  if(!session){pLogin();return}
+  verificar();
+})();
+}
+</script>
+</body>
+</html>
